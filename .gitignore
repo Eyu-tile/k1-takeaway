@@ -1,0 +1,9 @@
+.env
+bot.db
+__pycache__/
+.pytest_cache/
+*.pyc
+cards/
+.venv/
+.telegram_profile_done
+miniapp_preview.jpg

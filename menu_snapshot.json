@@ -1,0 +1,260 @@
+{
+ "categories": [
+  {
+   "name": "Meat",
+   "displayOrder": 0,
+   "published": true,
+   "photo": "/assets/dishes/doro-wat.jpg"
+  },
+  {
+   "name": "Platters",
+   "displayOrder": 1,
+   "published": true,
+   "photo": "/assets/dishes/beyaynetu.jpg"
+  },
+  {
+   "name": "Fasting",
+   "displayOrder": 2,
+   "published": true,
+   "photo": "/assets/dishes/shiro.jpg"
+  },
+  {
+   "name": "Breakfast",
+   "displayOrder": 3,
+   "published": true,
+   "photo": "/assets/dishes/firfir.jpg"
+  },
+  {
+   "name": "Snacks",
+   "displayOrder": 4,
+   "published": true,
+   "photo": "/assets/dishes/sambusa.jpg"
+  },
+  {
+   "name": "Drinks",
+   "displayOrder": 5,
+   "published": true,
+   "photo": "/assets/dishes/spris.jpg"
+  },
+  {
+   "name": "Extra",
+   "displayOrder": 6,
+   "published": true,
+   "photo": ""
+  }
+ ],
+ "products": [
+  {
+   "id": "meat-0",
+   "name": "Doro Wat",
+   "category": "Meat",
+   "description": "ዶሮ ወጥ · Chicken simmered in berbere and slow-cooked onion, with egg and injera.",
+   "price": [
+    700
+   ],
+   "photo": "/assets/dishes/doro-wat.jpg",
+   "bestSeller": true,
+   "chefSpecial": false,
+   "published": true,
+   "displayOrder": 0
+  },
+  {
+   "id": "meat-1",
+   "name": "Shekla Tibs",
+   "category": "Meat",
+   "description": "ሸክላ ጥብስ · Beef pan-fried with onion, green chilli and rosemary, served hot.",
+   "price": [
+    630
+   ],
+   "photo": "/assets/dishes/shekla-tibs.jpg",
+   "bestSeller": false,
+   "chefSpecial": false,
+   "published": true,
+   "displayOrder": 1
+  },
+  {
+   "id": "meat-2",
+   "name": "Kitfo",
+   "category": "Meat",
+   "description": "ክትፎ · Minced beef with mitmita and spiced butter, with ayib and gomen.",
+   "price": [
+    660
+   ],
+   "photo": "/assets/dishes/kitfo.jpg",
+   "bestSeller": false,
+   "chefSpecial": true,
+   "published": true,
+   "displayOrder": 2
+  },
+  {
+   "id": "meat-3",
+   "name": "Zilzil Tibs",
+   "category": "Meat",
+   "description": "ዝልዝል ጥብስ · Long strips of beef with onion and pepper, with awaze.",
+   "price": [
+    590
+   ],
+   "photo": "/assets/dishes/zilzil-tibs.jpg",
+   "bestSeller": false,
+   "chefSpecial": false,
+   "published": true,
+   "displayOrder": 3
+  },
+  {
+   "id": "platters-0",
+   "name": "Beyaynetu",
+   "category": "Platters",
+   "description": "በያይነቱ · Misir, kik alicha, gomen, tikil gomen and salad on fresh injera. Fully fasting.",
+   "price": [
+    570,
+    700
+   ],
+   "photo": "/assets/dishes/beyaynetu.jpg",
+   "bestSeller": true,
+   "chefSpecial": false,
+   "published": true,
+   "displayOrder": 0
+  },
+  {
+   "id": "platters-1",
+   "name": "Mahberawi",
+   "category": "Platters",
+   "description": "ማህበራዊ · Meat and vegetable dishes together on one injera, to share.",
+   "price": [
+    875,
+    1020
+   ],
+   "photo": "/assets/dishes/mahberawi.jpg",
+   "bestSeller": false,
+   "chefSpecial": false,
+   "published": true,
+   "displayOrder": 1
+  },
+  {
+   "id": "platters-2",
+   "name": "Kitfo and Tibs (for 2)",
+   "category": "Platters",
+   "description": "ክትፎ እና ጥብስ · Kitfo and tibs side by side, with ayib and gomen.",
+   "price": [
+    990
+   ],
+   "photo": "/assets/dishes/kitfo-tibs.jpg",
+   "bestSeller": false,
+   "chefSpecial": false,
+   "published": true,
+   "displayOrder": 2
+  },
+  {
+   "id": "fasting-0",
+   "name": "Shiro Tegabino",
+   "category": "Fasting",
+   "description": "ሽሮ ተጋቢኖ · Thick chickpea stew, brought bubbling, with injera.",
+   "price": [
+    550
+   ],
+   "photo": "/assets/dishes/shiro.jpg",
+   "bestSeller": false,
+   "chefSpecial": false,
+   "published": true,
+   "displayOrder": 0
+  },
+  {
+   "id": "breakfast-0",
+   "name": "Ful",
+   "category": "Breakfast",
+   "description": "ፉል · Warm fava beans with onion, tomato and green chilli, with bread.",
+   "price": [
+    350
+   ],
+   "photo": "/assets/dishes/ful.jpg",
+   "bestSeller": false,
+   "chefSpecial": false,
+   "published": true,
+   "displayOrder": 0
+  },
+  {
+   "id": "breakfast-1",
+   "name": "Firfir",
+   "category": "Breakfast",
+   "description": "ፍርፍር · Torn injera tossed in berbere sauce.",
+   "price": [
+    500
+   ],
+   "photo": "/assets/dishes/firfir.jpg",
+   "bestSeller": false,
+   "chefSpecial": false,
+   "published": true,
+   "displayOrder": 1
+  },
+  {
+   "id": "snacks-0",
+   "name": "Sambusa",
+   "category": "Snacks",
+   "description": "ሳምቡሳ · Crisp pastry filled with spiced lentils.",
+   "price": [
+    240
+   ],
+   "photo": "/assets/dishes/sambusa.jpg",
+   "bestSeller": false,
+   "chefSpecial": false,
+   "published": true,
+   "displayOrder": 0
+  },
+  {
+   "id": "drinks-0",
+   "name": "Spris Juice",
+   "category": "Drinks",
+   "description": "ስፕሪስ · Layers of fresh fruit juice.",
+   "price": [
+    260
+   ],
+   "photo": "/assets/dishes/spris.jpg",
+   "bestSeller": false,
+   "chefSpecial": false,
+   "published": true,
+   "displayOrder": 0
+  },
+  {
+   "id": "drinks-1",
+   "name": "Buna",
+   "category": "Drinks",
+   "description": "ቡና · Ethiopian coffee.",
+   "price": [
+    85
+   ],
+   "photo": "/assets/dishes/buna.jpg",
+   "bestSeller": false,
+   "chefSpecial": false,
+   "published": true,
+   "displayOrder": 1
+  },
+  {
+   "id": "extra-0",
+   "name": "Injera",
+   "category": "Extra",
+   "description": "እንጀራ · One more injera.",
+   "price": [
+    40
+   ],
+   "photo": "",
+   "bestSeller": false,
+   "chefSpecial": false,
+   "published": true,
+   "displayOrder": 0
+  },
+  {
+   "id": "extra-1",
+   "name": "Awaze",
+   "category": "Extra",
+   "description": "አዋዜ · Hot berbere dip.",
+   "price": [
+    30
+   ],
+   "photo": "",
+   "bestSeller": false,
+   "chefSpecial": false,
+   "published": true,
+   "displayOrder": 1
+  }
+ ]
+}

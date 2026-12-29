@@ -1,0 +1,67 @@
+{
+  "name": "K1 Takeaway",
+  "tagline": "Ethiopian food, freshly made",
+  "subtitle": "Cooked to order, for delivery or pickup",
+  "currency": "ETB",
+  "order_prefix": "K1",
+  "address": "",
+  "hours": "",
+  "phones": [],
+  "delivery_fee": 0,
+  "delivery_note": "Delivery and pickup",
+  "prep_times": [
+    15,
+    25,
+    40
+  ],
+  "menu_api": "",
+  "menu_refresh_minutes": 10,
+  "website": "",
+  "links": {
+    "instagram": "",
+    "tiktok": "",
+    "telegram": ""
+  },
+  "review_url": "",
+  "upsell": {
+    "title": "Something to drink with that?",
+    "trigger_categories": [
+      "Meat",
+      "Platters",
+      "Fasting",
+      "Breakfast",
+      "Snacks"
+    ],
+    "skip_if_cart_has_categories": [
+      "Drinks"
+    ],
+    "offer_items": [
+      "drinks-0",
+      "drinks-1"
+    ]
+  },
+  "payments": {
+    "cash": true,
+    "transfer_accounts": [
+      {
+        "name": "telebirr",
+        "account": "",
+        "holder": ""
+      },
+      {
+        "name": "CBE",
+        "account": "",
+        "holder": ""
+      }
+    ]
+  },
+  "category_emoji": {
+    "Meat": "🥩",
+    "Platters": "🍽",
+    "Fasting": "🥬",
+    "Breakfast": "🍳",
+    "Snacks": "🥟",
+    "Drinks": "🥤",
+    "Extra": "➕"
+  }
+}

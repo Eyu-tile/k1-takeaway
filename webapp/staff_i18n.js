@@ -143,6 +143,8 @@ window.K1_STAFF_I18N = {
   "Send out for delivery": "ለማድረስ ላክ",
   "Served": "ቀርቧል",
   "{who} is delivering it. They mark it delivered with the customer's code.": "{who} እያደረሰው ነው። በደንበኛው ኮድ መድረሱን ያረጋግጣል።",
+  "{who} is delivering it. They mark it delivered when it's handed over.": "{who} እያደረሰው ነው። ሲያስረክብ መድረሱን ያረጋግጣል።",
+  "The cashier is told right away.": "ለገንዘብ ተቀባዩ ወዲያውኑ ይነገራል።",
   "Waiting for a rider to pick it up…": "አድራሽ እስኪወስደው በመጠበቅ ላይ…",
   "Mark {code} delivered yourself? Only if the rider can't.": "{code}ን ራስዎ እንደደረሰ ምልክት ያድርጉ? አድራሹ ካልቻለ ብቻ።",
   "Mark delivered myself": "ራሴ እንደደረሰ ምልክት አድርግ",
@@ -324,6 +326,7 @@ window.K1_STAFF_I18N = {
   "Too late, {1} took {2}.": "ዘግይተዋል፣ {1} {2}ን ወስዷል።",
   "Order {1} is already {2}.": "ትዕዛዝ {1} አስቀድሞ {2} ነው።",
   "Only the rider marks {1} delivered, with the customer's code.": "{1} መድረሱን የሚያረጋግጠው አድራሹ ብቻ ነው፣ በደንበኛው ኮድ።",
+  "Only the rider marks {1} delivered.": "{1} መድረሱን የሚያረጋግጠው አድራሹ ብቻ ነው።",
  },
  "om": {
   "Staff": "Hojjettoota",
@@ -467,6 +470,8 @@ window.K1_STAFF_I18N = {
   "Send out for delivery": "Geessuuf ergi",
   "Served": "Dhiyaateera",
   "{who} is delivering it. They mark it delivered with the customer's code.": "{who} geessaa jira. Koodii maamilaatiin akka ga'e mirkaneessa.",
+  "{who} is delivering it. They mark it delivered when it's handed over.": "{who} geessaa jira. Yeroo kennu akka ga'e mirkaneessa.",
+  "The cashier is told right away.": "Kaashiyeeraaf battaluma sana himama.",
   "Waiting for a rider to pick it up…": "Geessaan akka fudhatu eegaa jira…",
   "Mark {code} delivered yourself? Only if the rider can't.": "{code} akka ga'e ofii keetiin mallatteessitaa? Yoo geessaan hin dandeenye qofa.",
   "Mark delivered myself": "Ofii kootiin akka ga'e mallatteessi",
@@ -648,5 +653,6 @@ window.K1_STAFF_I18N = {
   "Too late, {1} took {2}.": "Turte, {1} {2} fudhateera.",
   "Order {1} is already {2}.": "Ajajni {1} duraan {2} dha.",
   "Only the rider marks {1} delivered, with the customer's code.": "Geessaa qofatu {1} akka ga'e mirkaneessa, koodii maamilaatiin.",
+  "Only the rider marks {1} delivered.": "Geessaa qofatu {1} akka ga'e mirkaneessa.",
  }
 };

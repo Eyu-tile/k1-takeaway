@@ -366,6 +366,12 @@ class Order:
         return bool(self.chat_id) and not self.source
 
     @property
+    def needs_code(self) -> bool:
+        """The rider finishes this delivery with the customer's 4-digit code. Not a phone order: the caller
+        never got one, so the rider just marks it delivered and the cashier confirms."""
+        return self.is_delivery and bool(self.drop_code) and self.source != "operator"
+
+    @property
     def packaging(self) -> int:
         """Takeaway boxes and foil, cents."""
         return sum(int(x.get("total") or 0) for x in self.pack or [])
@@ -657,7 +663,7 @@ class Store:
         _check(extra, ORDER_FIELDS, "order")
         if discount:
             extra["discount"] = discount
-        if s.fulfillment == "delivery":
+        if s.fulfillment == "delivery" and extra.get("source") != "operator":   # (a caller has no app to see a code in)
             extra["drop_code"] = f"{secrets.randbelow(9000) + 1000}"
         if items is not None:
             extra["items"] = items

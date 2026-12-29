@@ -1352,6 +1352,10 @@ def routes(app) -> list:
                 else:
                     if "hidden" in body:
                         custom["hidden"] = bool(body["hidden"])
+                    if body.get("category"):   # move it to another section
+                        if not any(c.id == body["category"] for c in base.categories):
+                            return JSONResponse({"error": "No such section."}, 400)
+                        custom["category"] = body["category"]
                     if "photo" in body:
                         custom["photo"] = _dish_photo(body["photo"])
                     if body.get("price") not in (None, ""):
@@ -1485,7 +1489,7 @@ def _menu_edits_json(bot, edits: dict) -> dict:
                           "own_photo": bool(e.get("photo")), "usual_image": _images(ASSETS_DIR, i.photo)[1],
                           "image": _images(ASSETS_DIR, e.get("photo") or i.photo)[1]})
     for d in edits.get("custom") or []:
-        items.append({"id": d["id"], "name": d["name"], "category": "Extra: " + (d.get("category") or "Specials"),
+        items.append({"id": d["id"], "name": d["name"], "category": d.get("category") or "",
                       "price": d["price"], "variants": [], "new_price": None, "hidden": bool(d.get("hidden")),
                       "custom": True, "own_photo": bool(d.get("photo")), "usual_image": "",
                       "image": _images(ASSETS_DIR, d.get("photo") or "")[1]})

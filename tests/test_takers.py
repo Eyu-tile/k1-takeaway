@@ -207,3 +207,43 @@ async def test_a_phone_order_carries_the_pin_and_the_place_in_words_to_the_cashi
                                                                 lat=7.6761, lon=36.8352, order_key="k-pin2"))
         card = next(x for x in (await api.ok("/api/staff/board", ADMIN))["orders"] if x["id"] == r["order"]["id"])
         assert "Ajip, behind the mosque, blue gate" in card["address"] and (card["lat"], card["lon"]) == (7.6761, 36.8352)
+
+
+async def test_the_rider_finishes_a_phone_order_without_a_code_and_the_cashier_hears(tmp_path):
+    """The caller has no app to read a code from: the rider marks it delivered, the cashier confirms."""
+    async with team_harness(tmp_path) as h, Api(h) as api:
+        await crew(h, api)
+        bot = h.app.bot_data["restaurant_bot"]
+        store = bot.store
+
+        async def sent_out(**kw) -> int:
+            oid = (await api.ok("/api/staff/order", OPER, **phone_order(**kw)))["order"]["id"]
+            await api.ok("/api/staff/action", ADMIN, id=oid, action="accept", eta=20)
+            await api.ok("/api/staff/action", COOK, id=oid, action="ready")
+            await api.ok("/api/staff/action", ADMIN, id=oid, action="out")
+            await api.ok("/api/staff/action", ADMIN, id=oid, action="assign", rider=RIDER["id"])
+            return oid
+        oid = await sent_out()
+        o = store.get_order(oid)
+        assert o.drop_code == "" and not o.needs_code
+        store.update_order(oid, drop_code="1234")   # (one taken before this version has a code nobody was told)
+        job = next(x for x in (await api.ok("/api/staff/board", RIDER))["orders"] if x["id"] == oid)
+        card = next(x for x in (await api.ok("/api/staff/board", ADMIN))["orders"] if x["id"] == oid)
+        assert job["needs_code"] is False and card["needs_code"] is False and card["drop_code"] == ""
+        # still only its own rider: not another one, and the cashier waits for them
+        assert (await api.act(RIDER2, oid, "done")).status_code == 409
+        r = await api.act(ADMIN, oid, "done")
+        assert r.status_code == 409 and "code" not in r.json()["error"]
+        await api.ok("/api/staff/action", RIDER, id=oid, action="done")
+        await asyncio.sleep(0.05)
+        assert store.get_order(oid).status == "delivered" and store.get_order(oid).confirmed_by == ""
+        assert f"{o.code}</b> delivered by" in h.all_text(ADMIN["id"])
+        await api.ok("/api/staff/action", ADMIN, id=oid, action="confirm")
+        assert store.get_order(oid).confirmed_by
+        # an order from the app still needs the customer's code
+        await place_delivery(api)
+        mine = store.latest_order(CUSTOMER["id"])
+        assert mine.needs_code and len(mine.drop_code) == 4
+        store.update_order(mine.id, status="out_for_delivery", rider_id=RIDER["id"], rider_name="Dawit")
+        assert (await api.act(RIDER, mine.id, "done")).status_code == 409
+        assert (await api.act(RIDER, mine.id, "done", code=mine.drop_code)).status_code == 200

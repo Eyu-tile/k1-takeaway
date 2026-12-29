@@ -73,6 +73,7 @@
   const SERVER_SAYS = [
     [/^Too late, (.+) took (#?[\w-]+)\.$/, "Too late, {1} took {2}."],
     [/^Order (#?[\w-]+) is already (.+)\.$/, "Order {1} is already {2}."],
+    [/^Only the rider marks (#?[\w-]+) delivered\./, "Only the rider marks {1} delivered."],
     [/^Only the rider marks (#?[\w-]+) delivered/, "Only the rider marks {1} delivered, with the customer's code."],
   ];
 
@@ -471,7 +472,7 @@
         '<button class="btn block sm" data-act="done" data-id="' + o.id + '">' + S(o.fulfillment === "dinein" ? "Served" : "Picked up") + " <i>✓</i></button>";
     } else if (o.status === "out_for_delivery") {
       // only the rider marks it delivered (the customer's code); the cashier confirms it after
-      actions = '<div class="kwait">🛵 ' + (o.rider_id ? S("{who} is delivering it. They mark it delivered with the customer's code.", { who: esc(o.rider_name || S("The rider")) }) :
+      actions = '<div class="kwait">🛵 ' + (o.rider_id ? S(o.needs_code ? "{who} is delivering it. They mark it delivered with the customer's code." : "{who} is delivering it. They mark it delivered when it's handed over.", { who: esc(o.rider_name || S("The rider")) }) :
         S("Waiting for a rider to pick it up…")) + "</div>" +
         (o.may_finish ? '<button class="ghost" data-act="done" data-id="' + o.id + '" data-confirm="' + esc(S("Mark {code} delivered yourself? Only if the rider can't.", { code: o.code })) + '">' + S("Mark delivered myself") + "</button>" : "");
     } else if (o.status === "delivered" && o.fulfillment === "delivery" && !o.confirmed_by) {
@@ -685,7 +686,7 @@
   function riderCard(o, mine) {
     let action = "";
     if (!mine) action = '<button class="btn block sm" data-act="take" data-id="' + o.id + '">' + S("I'll take it") + "</button>";
-    else if (o.status === "out_for_delivery") action = '<button class="btn block sm" data-deliver="' + o.id + '">' + S("Delivered, enter code") + " <i>✓</i></button>";
+    else if (o.status === "out_for_delivery") action = '<button class="btn block sm" data-deliver="' + o.id + '">' + S(o.needs_code ? "Delivered, enter code" : "Delivered") + " <i>✓</i></button>";
     return '<div class="oc rider-job' + (mine ? " mine" : "") + '">' +
       '<div class="oc-h"><b class="code">' + esc(o.code) + "</b>" + statusPill(o) + '<span class="ago">' + ago(o.created) + "</span></div>" + schedTag(o) +
       '<div class="addr-big">📍 ' + esc(cleanAddress(o.address)) + "</div>" +
@@ -820,7 +821,7 @@
     const hidden = ((edits && edits.items) || []).filter((x) => x.hidden);
     const cats = M.categories.filter((c) => M.items.some((i) => i.category === c.id));
     if (menuCat && !cats.some((c) => c.id === menuCat)) menuCat = "";
-    const tag = (i) => { const e = ed[i.id]; if (!e) return ""; const changed = e.new_price || (e.variants || []).some((v) => v.new_price); return (e.custom ? ' <small class="tag">Extra</small>' : "") + (changed ? ' <small class="tag">New price</small>' : ""); };
+    const tag = (i) => { const e = ed[i.id]; if (!e) return ""; const changed = e.new_price || (e.variants || []).some((v) => v.new_price); return (changed ? ' <small class="tag">New price</small>' : ""); };
     const cost = (i) => (i.variants.length ? i.variants.map((v) => money(v.price)).join(" / ") : money(i.price));
     const pic = (i) => '<span class="disc">' + (i.image ? '<img src="' + esc(i.image) + '" alt="" loading="lazy">' : '<span class="noimg">' + ic("pot", 24) + "</span>") + "</span>";
     return '<div class="row"><label class="fld big">' + ic("search", 18) + '<input id="menu-q" type="search" placeholder="Find a dish" aria-label="Find a dish" value="' + esc(menuQuery) + '" autocomplete="off"></label>' +
@@ -1327,8 +1328,13 @@
       '<button class="btn block danger-btn" data-confirmreject="' + o.id + '">' + S("Reject order") + "</button>");
   }
   function deliverSheet(o) {
+    const pay = o.payment === "cash" ? S("Collect <b>{x}</b> cash.", { x: money(o.total) }) : S("It's paid: nothing to collect.");
+    if (!o.needs_code) {   // a phone order: the caller has no code, so one tap to be sure and the cashier hears it
+      return setSheet('<div class="grab"></div><h1>' + S("Delivered {code}?", { code: esc(o.code) }) + '</h1><p class="hint">' + pay + " " + S("The cashier is told right away.") + "</p>" +
+        '<button class="btn block" data-confirmdrop="' + o.id + '" data-nocode="1">' + S("Confirm delivered") + " <i>✓</i></button>");
+    }
     setSheet('<div class="grab"></div><h1>' + S("Delivered {code}?", { code: esc(o.code) }) + "</h1>" +
-      '<p class="hint">' + S("Ask the customer for the <b>4-digit code</b> in their app or chat.") + " " + (o.payment === "cash" ? S("Collect <b>{x}</b> cash.", { x: money(o.total) }) : S("It's paid: nothing to collect.")) + "</p>" +
+      '<p class="hint">' + S("Ask the customer for the <b>4-digit code</b> in their app or chat.") + " " + pay + "</p>" +
       '<label class="code4"><i></i><i></i><i></i><i></i><input id="drop-code" inputmode="numeric" maxlength="4" aria-label="' + S("Type the 4 digits") + '" autocomplete="one-time-code"></label>' +
       '<button class="btn block" data-confirmdrop="' + o.id + '">' + S("Confirm delivered") + " <i>✓</i></button>" +
       '<p class="hint">' + S("No code? Call the cashier.") + "</p>");
@@ -1353,23 +1359,23 @@
     btn.disabled = true; btn.textContent = "Sending the photo…";
     try { edits = await api("/api/staff/menu-photo", body, 60000); return true; } catch (e) { haptic("heavy"); toast(SE(e.message)); btn.disabled = false; btn.innerHTML = was; return false; }
   }
+  const catSelect = (id, on) => '<select class="field" id="' + id + '">' + (on === "none" ? '<option value="" selected>Specials</option>' : "") + ((edits && edits.categories) || G.menu().categories).map((c) => '<option value="' + esc(c.id) + '"' + (c.id === on ? " selected" : "") + ">" + esc(c.name) + "</option>").join("") + "</select>";
   function dishSheet(id) {
     const x = ((edits && edits.items) || []).find((i) => i.id === id);
     if (!x) return toast("Loading the menu… try again in a second.");
     const prices = x.variants.length ? x.variants.map((v) => '<label>' + esc(v.name) + ' (usual ' + money(v.price) + ')<input class="field" data-vprice="' + esc(v.id) + '" inputmode="decimal" placeholder="' + birr(v.price) + '" value="' + birr(v.new_price) + '"></label>').join("") :
       '<label>' + (x.custom ? "Price" : "New price (usual " + money(x.price) + ")") + '<input class="field" id="dish-price" inputmode="decimal" placeholder="' + birr(x.price) + '" value="' + birr(x.custom ? x.price : x.new_price) + '"></label>';
     pic = { data: "", src: x.image || "", usual: x.usual_image || "", own: x.own_photo, off: false };
-    setSheet('<div class="grab"></div><h1>' + esc(x.name) + "</h1>" + picHtml() + '<div class="grid2">' + prices + "</div>" +
-      '<p class="hint">Leave it empty to use the usual price.</p>' +
+    setSheet('<div class="grab"></div><h1>' + esc(x.name) + "</h1>" + picHtml() + '<div class="grid2">' + prices + (x.custom ? "<label>Category" + catSelect("dish-cat", edits.categories.some((c) => c.id === x.category) ? x.category : "none") + "</label>" : "") + "</div>" +
+      (x.custom ? "" : '<p class="hint">Leave it empty to use the usual price.</p>') +
       '<button class="btn block" data-savedish="' + esc(id) + '">Save <i>✓</i></button>' +
       '<div class="rj-btns"><button class="mini" data-hidedish="' + esc(id) + '">🙈 Hide from the menu</button>' + (x.custom ? '<button class="mini danger" data-deldish="' + esc(id) + '">Delete this dish</button>' : "") + "</div>");
   }
   function addDishSheet() {
-    const cats = (edits && edits.categories) || G.menu().categories;
     pic = { data: "", src: "", usual: "", own: false, off: false };
     setSheet('<div class="grab"></div><h1>Add a dish</h1>' + picHtml() +
       '<input class="field" id="nd-name" placeholder="Name, e.g. Tibs Firfir"><div class="grid2"><label>Price (birr)<input class="field" id="nd-price" inputmode="decimal"></label>' +
-      '<label>Category<select class="field" id="nd-cat">' + cats.map((c) => '<option value="' + esc(c.id) + '">' + esc(c.name) + "</option>").join("") + "</select></label></div>" +
+      '<label>Category' + catSelect("nd-cat", menuCat) + "</label></div>" +
       '<textarea class="field" id="nd-desc" rows="2" placeholder="Description (optional)"></textarea>' +
       '<button class="btn block" data-savenew>Add to the menu</button><p class="hint">It shows in the app and the bot right away.</p>');
   }
@@ -1549,7 +1555,7 @@
     }
     if (d.confirmdrop) {
       const code = (($("#drop-code") || {}).value || "").trim();
-      if (!/^\d{4}$/.test(code)) { haptic("heavy"); toast(S("Type the 4 digits")); return; }
+      if (!d.nocode && !/^\d{4}$/.test(code)) { haptic("heavy"); toast(S("Type the 4 digits")); return; }
       t.disabled = true;
       busy = true; actGen++;
       try { const r = await api("/api/staff/action", { id: Number(d.confirmdrop), action: "done", code }); actGen++; B = r.board; haptic("ok"); G.closeSheet(); toast(S("Delivered") + " ✅"); }
@@ -1670,7 +1676,7 @@
       }
       const vs = document.querySelectorAll("[data-vprice]");
       if (vs.length) { for (const i of vs) { try { edits = await api("/api/staff/menu-edit", { item: d.savedish, variant: i.dataset.vprice, price: i.value }); } catch (err) { toast(SE(err.message)); return; } } return editDish({ item: d.savedish }, "Saved ✅"); }
-      return editDish({ item: d.savedish, price: ($("#dish-price") || {}).value || "" }, "Saved ✅");
+      return editDish({ item: d.savedish, price: ($("#dish-price") || {}).value || "", category: ($("#dish-cat") || {}).value || "" }, "Saved ✅");
     }
     if (d.hidedish) return confirmThen("Hide this dish from the menu?", () => editDish({ item: d.hidedish, hidden: true }, "Hidden"));
     if (d.unhide) return editDish({ item: d.unhide, hidden: false }, "Back on the menu ✅");

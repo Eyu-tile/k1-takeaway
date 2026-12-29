@@ -434,7 +434,8 @@ class StaffMixin:
         if action == "done" and role == WAITER and not (o.is_dinein and o.source == "waiter"):
             raise ActionError("Waiters only mark table orders as served.")
         if action == "done" and role in MANAGERS and o.is_delivery and not self.may_finish_delivery(o, role):
-            raise ActionError(f"Only the rider marks {o.code} delivered, with the customer's code. "
+            raise ActionError(f"Only the rider marks {o.code} delivered"
+                              + (", with the customer's code. " if o.needs_code else ". ") +
                               "You confirm it once they have.")
         if action == "confirm" and o.confirmed_by:
             raise ActionError(f"{o.code} was already confirmed by {o.confirmed_by}.")
@@ -539,11 +540,11 @@ class StaffMixin:
             if o.rider_id and o.rider_id != me:
                 raise ActionError(f"Too late, {o.rider_name or 'another rider'} took {o.code}.")
         if action == "done":
-            if from_group:
+            if from_group and o.needs_code:
                 raise ActionError("Enter the customer's code in the staff app to finish the delivery.")
             if o.rider_id != me:
                 raise ActionError("This delivery belongs to another rider.")
-            if o.is_delivery and o.drop_code:
+            if o.needs_code:
                 await self._check_code(o, actor, code)
 
     async def _check_code(self, o: Order, actor: dict, code: str | None) -> None:
@@ -943,7 +944,7 @@ class StaffMixin:
                     "You'll hear here when it's ready to serve.",
             KITCHEN: "Accepted orders come to you as tickets. Tap Ready when the food is done.",
             RIDER: "When the cashier sends an order out for delivery, it comes to you here. Tap “Take” to pick it "
-                   "up, then mark it delivered with the customer's code.",
+                   "up, then mark it delivered with the customer's code (phone orders need no code).",
             OWNER: "You can run everything from the app."}
 
     def redeem_invite(self, user: dict, code: str, phone: str = "") -> str | None:
@@ -1078,6 +1079,7 @@ class StaffMixin:
             "accepted": o.accepted_at, "ready": o.ready_at, "out": o.out_at, "done": o.done_at,
             "rider_id": o.rider_id, "rider_name": o.rider_name, "rating": o.rating,
             "scheduled_for": o.scheduled_for, "later": self.waiting_to_cook(o), "cook_at": cook_at,
+            "needs_code": o.needs_code,
             "source": o.source, "taken_by": o.taken_by, "taken_by_name": o.taken_by_name, "table": o.table_no,
         }
         if role == KITCHEN:   # dishes and notes only: no money (the customer's own tracker keeps its prices)
@@ -1100,7 +1102,7 @@ class StaffMixin:
                    reject_reason=reject_reason_text(o.reject_reason), receipt_ok_by=o.receipt_ok_by,
                    to_pass=self.cash_to_pass(o))
         if role in MANAGERS:
-            out["drop_code"] = o.drop_code
+            out["drop_code"] = o.drop_code if o.needs_code else ""
             out["with_operator"] = self.with_operator(o)
             out["confirmed_by"] = o.confirmed_by
             out["may_finish"] = o.is_delivery and self.may_finish_delivery(o, role)

@@ -72,7 +72,8 @@ number, and a limit of open orders per customer), alarm times, packing (box or f
 reward. **More → Offers and messages**: the pop-up, menu discount, daily dish message and **promo codes**. Admins can **block** a customer from an order card.
 
 **Delivery code.** Each delivery has a 4-digit code the customer sees. The rider types it to mark the
-order delivered (admins can mark it without one). The customer also gets "your rider is 2 minutes away".
+order delivered. **Phone orders have no code**: the caller has no app to read it from, so the rider taps
+**Delivered** and the cashier is told and confirms it. The customer also gets "your rider is 2 minutes away".
 
 **Cash.** The Map tab shows each rider's cash in hand; tap **Received** when they hand it over.
 

@@ -124,3 +124,19 @@ def test_dish_photos_stay_on_turso_and_out_of_the_copy(remote):  # noqa: F811
     store.delete_dish_photos({"ab" * 8})
     assert store.get_dish_photo("ab" * 8) is None
     store.close()
+
+
+async def test_an_added_dish_is_in_the_section_chosen_and_can_move(tmp_path):
+    async with team_harness(tmp_path) as h, Api(h) as api:
+        await setup_team(h, api)
+        bot = bot_of(h)
+        ids = [c.id for c in bot.source.menu.categories]
+        for c in ids:
+            await api.ok("/api/staff/menu-edit", OWNER, add={"name": f"New {c}", "price": 100, "category": c})
+        shown = {i["name"]: i for i in (await api.c.get("/api/menu")).json()["items"]}
+        assert [shown[f"New {c}"]["category"] for c in ids] == ids
+        dish = shown[f"New {ids[0]}"]["id"]
+        edits = await api.ok("/api/staff/menu-edit", OWNER, item=dish, category=ids[1])
+        assert next(i for i in edits["items"] if i["id"] == dish)["category"] == ids[1]
+        assert bot.menu.item(dish).category_id == ids[1] and bot.menu.item(dish).price == 10000
+        assert (await api.post("/api/staff/menu-edit", OWNER, item=dish, category="nope")).status_code == 400

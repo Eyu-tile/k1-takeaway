@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import time
 
 import httpx
@@ -73,7 +74,8 @@ async def test_team_roles_and_invites(tmp_path):
     async with team_harness(tmp_path) as h, Api(h) as api:
         # the owner comes from OWNER_IDS; /myid tells anyone their id
         await h.say("/myid", user=STRANGER)
-        assert "5009" in h.all_text(STRANGER["id"]) and "OWNER_IDS" in h.all_text(STRANGER["id"])
+        assert "5009" in h.all_text(STRANGER["id"]) and "Send this number to the owner" in h.all_text(STRANGER["id"])
+        assert "OWNER_IDS" not in h.all_text(STRANGER["id"])   # customers see /myid in the list too
         assert (await api.ok("/api/me", OWNER))["role"] == "owner"
         assert (await api.ok("/api/me", CUSTOMER))["role"] is None
         assert (await api.post("/api/staff/board", CUSTOMER)).status_code == 403
@@ -526,3 +528,13 @@ async def test_the_owner_opens_every_role_screen_and_nobody_else_can(tmp_path):
         # the cash they collected is on the cashier's board under their name, and can be handed in
         cash = [r for r in (await api.ok("/api/staff/board", OWNER))["riders"] if r["id"] == OWNER["id"]]
         assert cash and cash[0]["cash"]["orders"] == 1 and "(owner)" in cash[0]["name"]
+
+
+async def test_myid_is_in_the_command_list_and_the_first_owner_is_told_what_to_do(tmp_path):
+    from setup_telegram import COMMANDS
+    assert "myid" in [c.command for c in COMMANDS]
+    async with team_harness(tmp_path) as h:
+        bot = h.app.bot_data["restaurant_bot"]
+        bot.cfg = dataclasses.replace(bot.cfg, owner_ids=())
+        await h.say("/myid", user=STRANGER)
+        assert "5009" in h.all_text(STRANGER["id"]) and "OWNER_IDS" in h.all_text(STRANGER["id"])

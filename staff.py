@@ -1001,6 +1001,7 @@ class StaffMixin:
         user = update.effective_user
         role = self.role_of(user.id)
         extra = (f"\nYou're on the team as <b>{ROLE_LABEL[role]}</b>." if role else
+                 "\nJoining the team? Send this number to the owner." if self.cfg.owner_ids else
                  "\nTo become the owner, put this number in OWNER_IDS in the hosting settings (Render → "
                  "Environment) and restart.")
         await update.effective_message.reply_text(f"Your Telegram id is <code>{user.id}</code>{extra}",

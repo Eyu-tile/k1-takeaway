@@ -26,6 +26,7 @@ COMMANDS = [
     BotCommand("help", "Address, phones & info"),
     BotCommand("share", "Share the menu with a friend"),
     BotCommand("rider", "Deliver for KT Kitchen"),
+    BotCommand("myid", "Your Telegram number (for the team)"),
 ]
 
 
@@ -42,7 +43,7 @@ async def main() -> None:
         f"• {r.delivery_note or 'Delivery or pickup'}\n"
         "• Pay cash, telebirr or CBE\n"
         "• Live order tracking\n\n"
-        (f"📞 {phones}\n" if phones else "") + "Tap START to order 👇"
+        + (f"📞 {phones}\n" if phones else "") + "Tap START to order 👇"
     )
     about = " · ".join(x for x in (r.tagline, "Order online", r.delivery_note, f"📞 {r.phone}" if r.phone else "") if x)
 

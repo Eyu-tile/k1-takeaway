@@ -39,6 +39,7 @@ from telegram.error import TelegramError
 
 import builder as B
 import db
+from cards import uploaded_id
 import rules as R
 from chapa import Chapa, ChapaError, paid_enough
 from db import Order, Session
@@ -621,7 +622,7 @@ class OpsMixin:
         return time.strftime("%Y-%m-%d", lt), lt.tm_wday, lt.tm_hour * 60 + lt.tm_min
 
     def _has_card(self, item) -> bool:
-        return bool(self.cards.card_for(self.menu, item))
+        return self.cards.has_card(item)
 
     def daily_dish(self, day: str | None = None, d: dict | None = None):
         """Today's dish: the one the owner picked, or a different dish each day (one with a photo card)."""
@@ -815,6 +816,12 @@ class OpsMixin:
         else:
             b.pop(str(user_id), None)
         self._save_json("blocked", b)
+
+    def dish_photo_ids(self) -> set[str]:
+        """The photos added from a phone that a dish uses now."""
+        edits = self.menu_edits
+        used = [e.get("photo") for e in (edits.get("items") or {}).values()] + [d.get("photo") for d in edits.get("custom") or []]
+        return {i for i in map(uploaded_id, used) if i}
 
     @property
     def menu_edits(self) -> dict:

@@ -38,7 +38,7 @@ import db
 import builder as B
 import receipt_check
 import rules as R
-from cards import app_images
+from cards import app_images, dish_jpegs, new_photo_id, uploaded_id
 from watch import ANY_ORDER, MAX_WAIT
 from i18n_extra import t
 from menu import slug
@@ -341,7 +341,7 @@ def decode_upload(value) -> tuple[bytes, str] | None:
     import binascii
     if not isinstance(value, str) or not value:
         return None
-    raw = value.split(",", 1)[1] if value.startswith("data:") else value
+    raw = value.partition(",")[2] if value.startswith("data:") else value
     if len(raw) > MAX_FILE * 4 // 3 + 8:
         return None
     try:
@@ -1275,11 +1275,62 @@ def routes(app) -> list:
             return JSONResponse({"error": f"Couldn't send the file: {e}"}, 502)
         return JSONResponse({"ok": True})
 
+    BAD_PHOTO = "That photo didn't work. Try another one."
+
+    def _dish_photo(value) -> str:
+        """What to save as a dish's photo: one just added from a phone, a link (older versions), or none."""
+        photo = str(value or "").strip()[:500]
+        if photo and not photo.startswith("https://") and not uploaded_id(photo):
+            raise HttpError(400, BAD_PHOTO)
+        return photo
+
+    async def dish_photo(request: Request):
+        """A dish photo the owner added from their phone. Only photos on the menu are looked up."""
+        photo = request.url.path
+        path = None
+        if uploaded_id(photo) in bot.dish_photo_ids():
+            path = await asyncio.to_thread(bot.cards.uploaded_file, photo)
+        if not path:
+            return Response(status_code=404)
+        return Response(await asyncio.to_thread(path.read_bytes), media_type="image/jpeg",
+                        headers={"Cache-Control": "public, max-age=31536000, immutable"})
+
     async def menu_edit(request: Request):
         """Change a price, hide a dish, or add / remove an extra dish (on top of the website menu)."""
-        user, role, body, err = await _staff(request, OWNER)
+        # (/menu-photo is the same call with a photo in it: it may be bigger, and waits its turn like a receipt)
+        big = {"limit": MAX_RECEIPT_JSON} if request.url.path.endswith("/menu-photo") else {}
+        user, role, body, err = await _staff(request, OWNER, **big)
         if err:
             return err
+        holder = body["add"] if isinstance(body.get("add"), dict) else body
+        sent = holder.get("photo")
+        sent = sent if isinstance(sent, str) else ""
+        new = set()
+        if sent.startswith("data:"):
+            got = await asyncio.to_thread(decode_upload, sent)
+            try:
+                if not got or got[1] != "photo":
+                    raise ValueError(BAD_PHOTO)
+                full, tile = await asyncio.to_thread(dish_jpegs, got[0])
+            except ValueError:
+                return JSONResponse({"error": BAD_PHOTO}, 400)
+            new = {new_photo_id()}
+            await asyncio.to_thread(bot.store.save_dish_photo, *new, full, tile)
+            holder["photo"] = f"/app/dish/{min(new)}.jpg"
+        elif uploaded_id(sent):   # another dish's photo: each dish has its own, so deleting one is safe
+            return JSONResponse({"error": BAD_PHOTO}, 400)
+        before = bot.dish_photo_ids()
+        try:
+            return await _menu_edit(user, role, body)
+        finally:   # photos no dish uses any more: replaced, the dish deleted, or the change refused
+            gone = (before | new) - bot.dish_photo_ids()
+            if gone:
+                try:
+                    await asyncio.to_thread(bot.store.delete_dish_photos, gone)
+                except Exception as e:  # noqa: BLE001 - the change itself is saved
+                    log.warning("old dish photos could not be deleted (%s)", type(e).__name__)
+
+    async def _menu_edit(user, role, body):
         if role != OWNER and R.has_account_number({k: v for k, v in body.items() if k not in ("item", "price")}):
             return JSONResponse({"error": R.ACCOUNT_IN_TEXT}, 400)
         from rules import new_custom_id
@@ -1301,6 +1352,8 @@ def routes(app) -> list:
                 else:
                     if "hidden" in body:
                         custom["hidden"] = bool(body["hidden"])
+                    if "photo" in body:
+                        custom["photo"] = _dish_photo(body["photo"])
                     if body.get("price") not in (None, ""):
                         price = as_price(body["price"])
                         price_changes.append((custom["name"], "", custom.get("price"), price))
@@ -1309,6 +1362,8 @@ def routes(app) -> list:
                 e = edits["items"].setdefault(item_id, {})
                 if "hidden" in body:
                     e["hidden"] = bool(body["hidden"])
+                if "photo" in body:
+                    e["photo"] = _dish_photo(body["photo"])
                 if "price" in body:
                     price = as_price(body["price"]) if body["price"] not in (None, "") else None
                     if item.variants:
@@ -1339,13 +1394,11 @@ def routes(app) -> list:
             if not name:
                 return JSONResponse({"error": "A new dish needs a name and a price."}, 400)
             price = as_price(d.get("price"))
-            photo = str(d.get("photo") or "").strip()
-            if photo and not photo.startswith("https://"):
-                return JSONResponse({"error": "The photo must be an https:// link."}, 400)
+            photo = _dish_photo(d.get("photo"))
             taken = {x["id"] for x in edits["custom"]}
             edits["custom"].append({"id": new_custom_id(name, taken), "name": name[:60],
                                     "desc": str(d.get("desc") or "")[:200], "price": price,
-                                    "category": str(d.get("category") or ""), "photo": photo[:500]})
+                                    "category": str(d.get("category") or ""), "photo": photo})
             price_changes.append((name[:60], "new dish", None, price))
             changed = True
         if changed:
@@ -1364,6 +1417,7 @@ def routes(app) -> list:
         r("/app", page, ["GET", "HEAD"], page=True),
         Route("/app/", lambda _: RedirectResponse("/app"), methods=["GET"]),
         Route("/app/banner.jpg", guarded(banner), methods=["GET", "HEAD"], middleware=[Middleware(Guard)]),
+        Route("/app/dish/{name}", guarded(dish_photo), methods=["GET", "HEAD"], middleware=[Middleware(Guard)]),
         Mount("/app/static", StaticFiles(directory=WEBAPP_DIR), name="webapp",
               middleware=[Middleware(Guard, cache="static"), Middleware(GZipMiddleware, **gzip)]),
         Mount("/assets", StaticFiles(directory=ASSETS_DIR), name="assets",
@@ -1415,6 +1469,7 @@ def routes(app) -> list:
         r("/api/staff/day", day_sheet, post),
         r("/api/staff/csv", csv_, post),
         r("/api/staff/menu-edit", menu_edit, post),
+        r("/api/staff/menu-photo", menu_edit, post),
     ]
 
 def _menu_edits_json(bot, edits: dict) -> dict:
@@ -1426,11 +1481,14 @@ def _menu_edits_json(bot, edits: dict) -> dict:
             items.append({"id": i.id, "name": i.name, "category": c.name, "price": i.from_price,
                           "variants": [{"id": v.id, "name": v.name, "price": v.price,
                                         "new_price": (e.get("prices") or {}).get(v.id)} for v in i.variants],
-                          "new_price": e.get("price"), "hidden": bool(e.get("hidden")), "custom": False})
+                          "new_price": e.get("price"), "hidden": bool(e.get("hidden")), "custom": False,
+                          "own_photo": bool(e.get("photo")), "usual_image": _images(ASSETS_DIR, i.photo)[1],
+                          "image": _images(ASSETS_DIR, e.get("photo") or i.photo)[1]})
     for d in edits.get("custom") or []:
         items.append({"id": d["id"], "name": d["name"], "category": "Extra: " + (d.get("category") or "Specials"),
                       "price": d["price"], "variants": [], "new_price": None, "hidden": bool(d.get("hidden")),
-                      "custom": True})
+                      "custom": True, "own_photo": bool(d.get("photo")), "usual_image": "",
+                      "image": _images(ASSETS_DIR, d.get("photo") or "")[1]})
     return {"items": items, "categories": [{"id": c.id, "name": c.name} for c in base.categories]}
 
 

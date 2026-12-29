@@ -123,6 +123,12 @@ CREATE TABLE IF NOT EXISTS receipts (
     data        BLOB,
     created_at  REAL
 );
+CREATE TABLE IF NOT EXISTS dish_photos (
+    id          TEXT PRIMARY KEY,
+    data        BLOB,
+    tile        BLOB,
+    created_at  REAL
+);
 CREATE TABLE IF NOT EXISTS payments (
     tx_ref      TEXT PRIMARY KEY,
     user_id     INTEGER NOT NULL,
@@ -750,6 +756,29 @@ class Store:
         if not row or row["data"] is None:
             return None
         return row["kind"] or "photo", bytes(row["data"])
+
+    def _files(self, stmts: list[tuple[str, tuple]]) -> None:
+        """Writes to a table of big files: straight to Turso, or into our own database."""
+        remote = self._on_turso()
+        if remote is not None:
+            remote.transaction(stmts)
+        else:
+            self._write_all(stmts)
+            self._commit()
+
+    def save_dish_photo(self, photo_id: str, data: bytes, tile: bytes) -> None:
+        """A dish photo the owner added from their phone (the server's disk is emptied by every deploy)."""
+        self._files([("INSERT INTO dish_photos (id, data, tile, created_at) VALUES (?, ?, ?, ?)",
+                      (photo_id, data, tile, time.time()))])
+
+    def delete_dish_photos(self, ids) -> None:
+        self._files([("DELETE FROM dish_photos WHERE id = ?", (i,)) for i in ids])
+
+    def get_dish_photo(self, photo_id: str) -> tuple[bytes, bytes] | None:
+        remote = self._on_turso()
+        sql, args = "SELECT data, tile FROM dish_photos WHERE id = ?", (photo_id,)
+        row = (remote.execute(sql, args) if remote is not None else self._q(sql, args)).fetchone()
+        return (bytes(row["data"]), bytes(row["tile"])) if row and row["data"] and row["tile"] else None
 
     def latest_order(self, user_id: int) -> Order | None:
         row = self._q(

@@ -186,9 +186,9 @@ RETRY_WAITS = (0.5, 1, 2, 5, 10)
 _DDL = ("CREATE", "ALTER", "DROP")
 
 
-# tables kept on Turso only, never in the in-memory copy: big files (payment receipts) that are read one
+# tables kept on Turso only, never in the in-memory copy: big files (payment receipts, dish photos) that are read one
 # at a time, when someone opens one. The Store reads and writes them on Turso directly.
-NOT_COPIED = ("receipts",)
+NOT_COPIED = ("receipts", "dish_photos")
 
 
 class Replica:

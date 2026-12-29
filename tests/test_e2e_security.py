@@ -14,7 +14,7 @@ from webapp import sign_init_data
 
 STAFF_ENDPOINTS = ["board", "action", "receipt", "team", "invite", "remove", "menu", "profile", "location", "duty",
                    "applications", "application", "photo", "rules", "promos", "block", "cash", "report", "csv",
-                   "menu-edit"]
+                   "menu-edit", "menu-photo"]
 
 
 async def _delivery_out(h, api):
@@ -73,7 +73,7 @@ async def test_kitchen_cannot_do_admin_or_rider_actions(tmp_path):
             assert (await api.act(COOK, o.id, a, rider=RIDER["id"], eta=5)).status_code == 409, a
         assert bot_of(h).store.get_order(o.id).status == "new"
         for ep in ("receipt", "team", "invite", "remove", "menu", "applications", "application", "photo", "rules",
-                   "promos", "block", "cash", "report", "csv", "menu-edit"):
+                   "promos", "block", "cash", "report", "csv", "menu-edit", "menu-photo"):
             r = await api.post(f"/api/staff/{ep}", COOK, id=o.id, role="kitchen", rider=RIDER["id"], days=1)
             assert r.status_code == 403, (ep, r.status_code)
 

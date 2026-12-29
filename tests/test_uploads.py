@@ -33,6 +33,7 @@ def test_decode_upload_checks_the_bytes_not_the_name():
     assert decode_upload(png)[1] == "photo"                                   # bare base64 is fine too
     assert decode_upload("data:image/jpeg;base64," + base64.b64encode(b"<script>").decode()) is None
     assert decode_upload("data:image/jpeg;base64,not base64!!") is None
+    assert decode_upload("data:x") is None and decode_upload("data:image/png,") is None
     assert decode_upload("") is None and decode_upload(None) is None and decode_upload(123) is None
     big = base64.b64encode(b"\xff\xd8\xff" + b"\0" * MAX_FILE).decode()
     assert decode_upload(big) is None

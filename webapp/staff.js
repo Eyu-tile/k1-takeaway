@@ -1334,22 +1334,43 @@
       '<p class="hint">' + S("No code? Call the cashier.") + "</p>");
     setTimeout(() => { const i = $("#drop-code"); if (i) i.focus(); }, 250);
   }
+  // a dish's photo, in the add and edit sheets: taken or picked on the phone, sent when the dish is saved
+  let pic = null;   // {data: the new photo, src: the one saved, usual: the one it came with, off: taken away}
+  const picHtml = () => {
+    const src = pic.data || (pic.off ? pic.usual : pic.src), own = pic.data || (pic.own && !pic.off);
+    return '<div class="dish-pic" id="dish-pic">' + (src ? '<img src="' + esc(src) + '" alt="The dish\'s photo">' : '<button class="noimg" data-dishpic aria-label="Add a photo">' + ic("cam", 28) + "</button>") +
+      '<div class="t"><button class="btn t s" data-dishpic>' + ic("cam", 18) + (src ? "Change photo" : "Add a photo") + "</button>" +
+      (own ? '<button class="mini danger" data-dishnopic>' + (pic.usual ? "Use the usual photo" : "Remove photo") + "</button>" : '<small>Take one or pick one from your phone.</small>') + "</div></div>";
+  };
+  const picPaint = () => { const el = $("#dish-pic"); if (el) el.outerHTML = picHtml(); };
+  async function picTake(file) {
+    const mine = pic;
+    try { const f = await G.prepFile(file, 1280, false); if (pic !== mine || !mine) return; mine.data = f.data; mine.off = false; picPaint(); haptic("light"); } catch (e) { toast("That photo didn't work. Try another one."); }
+  }
+  // one tap, one save: the button waits while the photo goes up (a slow line takes a while)
+  async function picSend(btn, body) {
+    const was = btn.innerHTML;
+    btn.disabled = true; btn.textContent = "Sending the photo…";
+    try { edits = await api("/api/staff/menu-photo", body, 60000); return true; } catch (e) { haptic("heavy"); toast(SE(e.message)); btn.disabled = false; btn.innerHTML = was; return false; }
+  }
   function dishSheet(id) {
     const x = ((edits && edits.items) || []).find((i) => i.id === id);
     if (!x) return toast("Loading the menu… try again in a second.");
     const prices = x.variants.length ? x.variants.map((v) => '<label>' + esc(v.name) + ' (usual ' + money(v.price) + ')<input class="field" data-vprice="' + esc(v.id) + '" inputmode="decimal" placeholder="' + birr(v.price) + '" value="' + birr(v.new_price) + '"></label>').join("") :
       '<label>' + (x.custom ? "Price" : "New price (usual " + money(x.price) + ")") + '<input class="field" id="dish-price" inputmode="decimal" placeholder="' + birr(x.price) + '" value="' + birr(x.custom ? x.price : x.new_price) + '"></label>';
-    setSheet('<div class="grab"></div><h1>' + esc(x.name) + "</h1>" + '<div class="grid2">' + prices + "</div>" +
+    pic = { data: "", src: x.image || "", usual: x.usual_image || "", own: x.own_photo, off: false };
+    setSheet('<div class="grab"></div><h1>' + esc(x.name) + "</h1>" + picHtml() + '<div class="grid2">' + prices + "</div>" +
       '<p class="hint">Leave it empty to use the usual price.</p>' +
-      '<button class="btn block" data-savedish="' + esc(id) + '">Save price <i>✓</i></button>' +
+      '<button class="btn block" data-savedish="' + esc(id) + '">Save <i>✓</i></button>' +
       '<div class="rj-btns"><button class="mini" data-hidedish="' + esc(id) + '">🙈 Hide from the menu</button>' + (x.custom ? '<button class="mini danger" data-deldish="' + esc(id) + '">Delete this dish</button>' : "") + "</div>");
   }
   function addDishSheet() {
     const cats = (edits && edits.categories) || G.menu().categories;
-    setSheet('<div class="grab"></div><h1>Add a dish</h1>' +
+    pic = { data: "", src: "", usual: "", own: false, off: false };
+    setSheet('<div class="grab"></div><h1>Add a dish</h1>' + picHtml() +
       '<input class="field" id="nd-name" placeholder="Name, e.g. Tibs Firfir"><div class="grid2"><label>Price (birr)<input class="field" id="nd-price" inputmode="decimal"></label>' +
       '<label>Category<select class="field" id="nd-cat">' + cats.map((c) => '<option value="' + esc(c.id) + '">' + esc(c.name) + "</option>").join("") + "</select></label></div>" +
-      '<textarea class="field" id="nd-desc" rows="2" placeholder="Description (optional)"></textarea><input class="field" id="nd-photo" placeholder="Photo link https://… (optional)">' +
+      '<textarea class="field" id="nd-desc" rows="2" placeholder="Description (optional)"></textarea>' +
       '<button class="btn block" data-savenew>Add to the menu</button><p class="hint">It shows in the app and the bot right away.</p>');
   }
   async function editDish(body, msg) {
@@ -1640,7 +1661,13 @@
     }
     if (d.editdish) return dishSheet(d.editdish);
     if (t.hasAttribute("data-adddish")) return addDishSheet();
+    if (t.hasAttribute("data-dishpic")) return G.pickFile("image/*", "", picTake);
+    if (t.hasAttribute("data-dishnopic")) { pic.data = ""; pic.off = pic.own; picPaint(); return; }
     if (d.savedish) {
+      if (pic && (pic.data || pic.off)) {
+        if (!(await picSend(t, { item: d.savedish, photo: pic.data }))) return;
+        pic.data = ""; pic.off = false;   // saved: a wrong price below doesn't send it again
+      }
       const vs = document.querySelectorAll("[data-vprice]");
       if (vs.length) { for (const i of vs) { try { edits = await api("/api/staff/menu-edit", { item: d.savedish, variant: i.dataset.vprice, price: i.value }); } catch (err) { toast(SE(err.message)); return; } } return editDish({ item: d.savedish }, "Saved ✅"); }
       return editDish({ item: d.savedish, price: ($("#dish-price") || {}).value || "" }, "Saved ✅");
@@ -1650,7 +1677,11 @@
     if (d.deldish) return confirmThen("Delete this dish?", () => editDish({ item: d.deldish, delete: true }, "Deleted"));
     if (t.hasAttribute("data-savenew")) {
       const v = (id) => ($("#" + id) || {}).value || "";
-      return editDish({ add: { name: v("nd-name"), price: v("nd-price"), category: v("nd-cat"), desc: v("nd-desc"), photo: v("nd-photo") } }, "Added ✅");
+      const add = { name: v("nd-name"), price: v("nd-price"), category: v("nd-cat"), desc: v("nd-desc") };
+      if (!pic || !pic.data) return editDish({ add }, "Added ✅");
+      if (!add.name.trim() || !add.price.trim()) return toast("A new dish needs a name and a price.");
+      if (!(await picSend(t, { add: Object.assign({ photo: pic.data }, add) }))) return;
+      haptic("ok"); toast("Added ✅"); G.closeSheet(); await G.refreshMenu().catch(() => {}); lastSig = ""; paint(); return;
     }
     if (d.gps) { if (d.gps === "on") { startGps(); store.set("k1_gps_keep", "1"); } else { stopGps(); store.remove("k1_gps_keep"); } lastSig = ""; paint(); return; }
     if (d.focus) {

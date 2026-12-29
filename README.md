@@ -80,7 +80,7 @@ order delivered (admins can mark it without one). The customer also gets "your r
 payments, and a CSV file of the orders sent to your chat (opens in Excel or Google Sheets). Owners get a
 summary in the chat every night after closing.
 
-**Menu**: switch off a dish that ran out today, change prices, hide a dish, or add one with a photo link.
+**Menu**: switch off a dish that ran out today, change prices, hide a dish, or add one. Its photo is taken or picked on the phone; **Edit** changes the photo of any dish (kept in the database, so a deploy doesn't lose it).
 
 **Chapa (online payments).** Optional. Put your secret key in `CHAPA_SECRET_KEY` (Render → Environment;
 never in the chat). In the Chapa dashboard set the webhook URL to `<your site>/chapa/webhook` and copy its secret

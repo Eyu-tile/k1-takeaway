@@ -474,6 +474,7 @@ def apply_menu_edits(menu: Menu, edits: dict) -> Menu:
     cats = []
     for c in menu.categories:
         new_items = []
+        cover = c.photo
         for i in c.items:
             e = items_edits.get(i.id) or {}
             if e.get("hidden"):
@@ -483,11 +484,15 @@ def apply_menu_edits(menu: Menu, edits: dict) -> Menu:
             elif e.get("prices") and i.variants:
                 prices = e["prices"]
                 i = replace(i, variants=tuple(replace(v, price=int(prices.get(v.id) or v.price)) for v in i.variants))
+            if e.get("photo"):
+                if i.photo == cover:   # the section shows this dish: its new photo too
+                    cover = str(e["photo"])
+                i = replace(i, photo=str(e["photo"]))
             new_items.append(i)
         extra = [_custom_item(d, c.id) for d in custom if d.get("category") == c.id and not d.get("hidden")]
         new_items += [x for x in extra if x]
         if new_items:
-            cats.append(replace(c, items=tuple(new_items)))
+            cats.append(replace(c, items=tuple(new_items), photo=cover))
     known = {c.id for c in menu.categories}
     loose = [_custom_item(d, "specials") for d in custom if d.get("category") not in known and not d.get("hidden")]
     loose = [x for x in loose if x]

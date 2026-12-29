@@ -62,7 +62,7 @@ import receipt_check
 import rules as R
 import screens
 from ai import Interpretation, Waiter
-from cards import CardMaker, local_photo
+from cards import CardMaker
 from config import Config, load_config
 
 STAFF_GROUP_KEY = "staff_group"  # setting: the group chosen with /setgroup (wins over STAFF_CHAT_ID)
@@ -169,7 +169,7 @@ class RestaurantBot(StaffMixin, OpsMixin):
         store.on_config_change = self._config_changed
         self.waiter = waiter
         self._file_ids: dict[str, str] = {}  # local photo path -> Telegram file_id (upload once)
-        self.cards = CardMaker(cfg.banner_path.parent)
+        self.cards = CardMaker(cfg.banner_path.parent, store.get_dish_photo)
         self._applying = {a["user_id"] for a in store.applications("draft")}  # filling in a rider application
         self._menu_key: tuple | None = None
         self._menu: Menu | None = None
@@ -274,8 +274,9 @@ class RestaurantBot(StaffMixin, OpsMixin):
         """URL as-is; local files are uploaded once, then re-used by file_id."""
         if photo.startswith(("http://", "https://")):
             return photo
-        if photo.startswith("/assets/"):
-            photo = str(local_photo(self.cards.assets, photo) or photo)
+        if photo in self._file_ids:
+            return self._file_ids[photo]
+        photo = str(self.cards.file_for(photo) or photo)
         return self._file_ids.get(photo) or Path(photo).read_bytes()
 
     def _remember_file_id(self, photo: str, sent: Message | None) -> None:

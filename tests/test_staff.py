@@ -394,7 +394,7 @@ async def test_the_cashier_works_the_orders_and_only_the_owner_runs_the_rest(tmp
         await api.ok("/api/staff/menu", ADMIN, open=True)
         # everything else is the owner's, refused on the server (not only hidden in the app)
         owner_only = ["team", "invite", "remove", "applications", "application", "photo", "announcement", "daily",
-                      "rules", "promos", "payments", "builder", "report", "csv", "menu-edit"]
+                      "rules", "promos", "payments", "builder", "report", "csv", "menu-edit", "menu-photo"]
         for path in owner_only:
             r = await api.post("/api/staff/" + path, ADMIN)
             assert r.status_code == 403 and r.json()["error"] == "Only the owner can do this.", path

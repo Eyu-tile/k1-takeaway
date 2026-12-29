@@ -1,0 +1,21 @@
+# Render setup (Blueprint). Open https://render.com/deploy?repo=https://github.com/Eyu-tile/k1-takeaway
+# in the Render account that should host the bot: it creates the service and asks for the secret values.
+# No secret belongs in this file.
+services:
+  - type: web
+    name: k1-takeaway
+    runtime: python
+    region: frankfurt
+    plan: free
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: python bot.py
+    healthCheckPath: /health
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN      # from @BotFather
+        sync: false
+      - key: TURSO_DATABASE_URL      # libsql://...
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+# Later, in the service's Environment page: OWNER_IDS (send /myid to the bot), and the optional keys in .env.example.

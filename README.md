@@ -122,7 +122,10 @@ On a computer the bot works in the chat only. The Mini App needs a public https 
 
 1. **Database:** create a new, empty database at turso.tech. Copy its URL (`libsql://...`) and create a token.
    Render's free disk is wiped on every restart, so the orders live there.
-2. **Render:** New → Web Service → pick this repository, then:
+2. **Render, the quick way:** signed in to the right Render account, open
+   [this link](https://render.com/deploy?repo=https://github.com/Eyu-tile/k1-takeaway). It reads `render.yaml`, asks for the
+   bot token and the database address and token, and creates the service. Add `OWNER_IDS` afterwards.
+   Or by hand: New → Web Service → pick this repository, then:
    - Language: Python 3. Region: Frankfurt.
    - Build command: `pip install -r requirements.txt`
    - Start command: `python bot.py`

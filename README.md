@@ -1,4 +1,4 @@
-# K1 Takeaway · Telegram ordering bot
+# KT Kitchen · Telegram ordering bot
 
 Ethiopian food, ordered inside Telegram. Customers browse the menu with photos, order, pay and follow their
 delivery in a Mini App; the whole team (owner, cashier, operator, waiter, kitchen, riders) works in the same app.
@@ -25,7 +25,7 @@ Everyone opens the same Mini App and sees the screen for their job (or sends `/s
 
 | Role | What they get |
 |---|---|
-| **Owner** | The order board, Sales, Map, Menu, and More: team, stats, offers, shop rules, beyaynetu builder, payment accounts |
+| **Owner** | The order board, Sales, Map, Menu, and More: team, stats, offers, shop rules, beyaynetu builder, payment accounts. **More → Team screens** opens any role's own screen and works it as they would |
 | **Cashier** | The order board and the day's sales: accept with a ready time or reject, pick a rider, take the riders' cash, open or close the shop |
 | **Operator** | Takes phone orders, and checks receipts and cash orders before they reach the cashier |
 | **Waiter** | Takes table orders and sees what is ready to serve |

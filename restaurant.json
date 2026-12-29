@@ -1,9 +1,9 @@
 {
-  "name": "K1 Takeaway",
+  "name": "KT Kitchen",
   "tagline": "Ethiopian food, freshly made",
   "subtitle": "Cooked to order, for delivery or pickup",
   "currency": "ETB",
-  "order_prefix": "K1",
+  "order_prefix": "KT",
   "address": "",
   "hours": "",
   "phones": [],

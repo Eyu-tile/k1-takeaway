@@ -1,4 +1,4 @@
-"""K1 Takeaway ordering bot for Telegram.
+"""KT Kitchen ordering bot for Telegram.
 
 Customer flow (private chat):
   "Hi" → branded welcome → menu by category (live from the website, with photos) → dish (size,
@@ -417,7 +417,7 @@ class RestaurantBot(StaffMixin, OpsMixin):
         if r.delivery_note:
             lines.append(f"🛵 {escape(r.delivery_note)}")
         lines.append("\n/menu – the menu\n/cart – your cart\n/track – track your order\n/team – talk to a person\n"
-                     "/rider – become a K1 Takeaway rider\n\n"
+                     "/rider – become a KT Kitchen rider\n\n"
                      "Or just type what you'd like, e.g. “2 kitfo and a spris juice, no butter”.")
         await update.effective_message.reply_text("\n".join(lines))
 
@@ -1694,7 +1694,7 @@ class RestaurantBot(StaffMixin, OpsMixin):
             return
         self._use_staff_group(chat.id)
         log.info("Staff group set to %s by an owner", chat.id)
-        await msg.reply_text("✅ This is now the <b>K1 Takeaway staff group</b>. New orders, alarms and customer "
+        await msg.reply_text("✅ This is now the <b>KT Kitchen staff group</b>. New orders, alarms and customer "
                              "messages come here. Team members can use the order buttons; others can't.")
 
     async def note_group_update(self, update: Update, ctx: Ctx) -> None:

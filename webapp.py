@@ -1,4 +1,4 @@
-"""The K1 Takeaway Mini App: the ordering screen that opens inside Telegram.
+"""The KT Kitchen Mini App: the ordering screen that opens inside Telegram.
 
 The page itself is static (webapp/); this module serves it, plus a small JSON API:
   GET  /api/menu   the live menu, prices, drink suggestions and payment options
@@ -418,7 +418,7 @@ def routes(app) -> list:
     from telegram.error import TelegramError
 
     from ops import NeedPhone
-    from staff import ADMIN, OPERATOR, OWNER, RIDER, WAITER, ActionError, NeedRider, pin_from_address, valid_point
+    from staff import ADMIN, KITCHEN, OPERATOR, OWNER, RIDER, WAITER, ActionError, NeedRider, pin_from_address, valid_point
     from starlette.routing import Mount, Route
     from starlette.staticfiles import StaticFiles
 
@@ -658,7 +658,9 @@ def routes(app) -> list:
             return None, None, body, JSONResponse({"error": "Please open this from the bot in Telegram."}, 401)
         role = bot.role_of(user["id"])
         if role is None:
-            return user, role, body, JSONResponse({"error": "This screen is for the K1 Takeaway team."}, 403)
+            return user, role, body, JSONResponse({"error": "This screen is for the KT Kitchen team."}, 403)
+        if role == OWNER and body.get("as") in (ADMIN, OPERATOR, WAITER, KITCHEN, RIDER):
+            role = body["as"]   # the owner opened someone's screen: it works exactly like theirs, with their rights
         if roles and role not in roles:
             return user, role, body, JSONResponse({"error": "Only the owner can do this." if roles == (OWNER,) else "This isn't part of your job here."}, 403)
         return user, role, body, None

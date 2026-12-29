@@ -1,4 +1,4 @@
-"""One-time Telegram profile setup for the K1 Takeaway bot.
+"""One-time Telegram profile setup for the KT Kitchen bot.
 
 Sets the bot's display name, the "What can this bot do?" description, the short profile text and the
 command menu, using TELEGRAM_BOT_TOKEN from .env. Then checks the staff group.
@@ -25,7 +25,7 @@ COMMANDS = [
     BotCommand("team", "Talk to a person"),
     BotCommand("help", "Address, phones & info"),
     BotCommand("share", "Share the menu with a friend"),
-    BotCommand("rider", "Deliver for K1 Takeaway"),
+    BotCommand("rider", "Deliver for KT Kitchen"),
 ]
 
 

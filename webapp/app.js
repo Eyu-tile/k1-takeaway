@@ -1,4 +1,4 @@
-/* K1 Takeaway Mini App: browse the menu, build a cart, check out, follow the order live.
+/* KT Kitchen Mini App: browse the menu, build a cart, check out, follow the order live.
    The team's screens (admin, kitchen, rider) are in staff.js; the words in three languages are in i18n.js.
    Plain JS, no build step. */
 (() => {
@@ -433,7 +433,7 @@
   function nav(on) {
     if (take) return "";
     const busy = live.some(isActive);
-    return '<nav class="nav" aria-label="K1">' + [["home", "home"], ["track", "track"], ["search", "search"], ["history", "orders"], ["profile", "user"]].map(([v, icon]) =>
+    return '<nav class="nav" aria-label="KT Kitchen">' + [["home", "home"], ["track", "track"], ["search", "search"], ["history", "orders"], ["profile", "user"]].map(([v, icon]) =>
       '<button data-go="' + v + '"' + (v === on ? ' class="on" aria-current="page"' : "") + '><span class="nv">' + ic(icon, 24) + (v === "track" && busy && v !== on ? '<i class="live-dot"></i>' : "") + "</span><span>" +
       T("nav_" + (v === "history" ? "orders" : v)) + "</span></button>").join("") + "</nav>";
   }
@@ -517,7 +517,7 @@
   }
   function toSection(id) {
     const s = $("#sec-" + CSS.escape(id));
-    if (s) window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY - 132, behavior: "smooth" });
+    if (s) window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY - 172, behavior: "smooth" });
   }
 
   // ---------------- search ----------------
@@ -888,9 +888,9 @@
     const bar = $("#subcats"), secs = [...document.querySelectorAll(".section")], all = [...document.querySelectorAll("[data-cat]")];
     const onScroll = () => {
       const big = $(".caps");
-      bar.classList.toggle("show", !!big && big.getBoundingClientRect().bottom < 90);
+      bar.classList.toggle("show", !!big && big.getBoundingClientRect().bottom < 130);
       let cur = secs[0];
-      for (const s of secs) if (s.getBoundingClientRect().top < 170) cur = s;
+      for (const s of secs) if (s.getBoundingClientRect().top < 210) cur = s;
       if (!cur) return;
       const id = cur.id.slice(4);
       all.forEach((c) => {
@@ -2010,7 +2010,7 @@
     const asCustomer = ["menu", "track", "rate", "web", "build"].includes(route) || !!dish || pendingPay();
     const joining = /^join-[A-Za-z0-9]{6,40}$/.test(route || "") ? route.slice(5) : "";   // a team invite link
     const wantStaff = !!joining || route === "staff" || (crew(store.get("k1_role")) && !asCustomer);
-    if (joining) $("#app").innerHTML = '<p class="empty low">Joining the K1 Takeaway team…</p>';
+    if (joining) $("#app").innerHTML = '<p class="empty low">Joining the KT Kitchen team…</p>';
     else if (!wantStaff) { if (route === "menu") renderMenu(); else renderHome(); }
     if (!initData) { if (wantStaff) renderHome(); return; }
     await meNow;

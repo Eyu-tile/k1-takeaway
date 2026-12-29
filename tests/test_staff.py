@@ -52,7 +52,7 @@ async def join(h: Harness, api: Api, inviter: dict, user: dict, role: str) -> No
     link = (await api.ok("/api/staff/invite", inviter, role=role))["link"]
     assert link.startswith("https://t.me/k1_test_bot?startapp=join-")   # opens the app
     await h.say("/start " + link.rsplit("=", 1)[1], user=user)
-    assert "Welcome to the K1 Takeaway team" in h.all_text(user["id"])
+    assert "Welcome to the KT Kitchen team" in h.all_text(user["id"])
 
 
 async def setup_team(h: Harness, api: Api) -> None:
@@ -242,7 +242,7 @@ async def test_an_invite_opened_in_the_app_joins_and_opens_the_dashboard(tmp_pat
         assert r == {"ok": True, "role": "rider"}
         assert (await api.ok("/api/me", STRANGER))["role"] == "rider"
         await asyncio.sleep(0.05)   # the welcome and the managers' note go out in the background
-        assert "Welcome to the K1 Takeaway team" in h.all_text(STRANGER["id"])
+        assert "Welcome to the KT Kitchen team" in h.all_text(STRANGER["id"])
         assert "joined the team as" in h.all_text(OWNER["id"])
         # opening their own link again is fine; someone else can't reuse it
         assert (await api.ok("/api/join", STRANGER, code=code)).get("already") is True
@@ -496,3 +496,33 @@ async def test_one_owners_change_reaches_every_open_screen_at_once(tmp_path):
         await api.ok("/api/staff/remove", owner2, id=ADMIN["id"])
         await asyncio.wait_for(cashier_screen, 5)           # woken: it asks again...
         assert (await api.post("/api/staff/board", ADMIN)).status_code == 403   # ...and is told it's off the team
+
+
+async def test_the_owner_opens_every_role_screen_and_nobody_else_can(tmp_path):
+    async with team_harness(tmp_path) as h, Api(h) as api:
+        await setup_team(h, api)
+        await place_delivery(api)
+        store = h.app.bot_data["restaurant_bot"].store
+        oid = store.latest_order(CUSTOMER["id"]).id
+        for role in ("admin", "operator", "waiter", "kitchen", "rider"):
+            assert (await api.ok("/api/staff/board", OWNER, **{"as": role}))["role"] == role
+        assert (await api.ok("/api/staff/board", OWNER))["role"] == "owner"
+        assert (await api.ok("/api/staff/board", OWNER, **{"as": "boss"}))["role"] == "owner"
+        # the server ignores it from anyone else, whichever way they go
+        assert (await api.ok("/api/staff/board", COOK, **{"as": "admin"}))["role"] == "kitchen"
+        assert (await api.ok("/api/staff/board", ADMIN, **{"as": "owner"}))["role"] == "admin"
+        assert (await api.post("/api/staff/board", STRANGER, **{"as": "rider"})).status_code == 403
+        assert (await api.post("/api/staff/invite", ADMIN, role="rider", **{"as": "owner"})).status_code == 403
+        # one order through every screen, by the owner alone
+        for role, action in (("operator", "pass"), ("admin", "accept"), ("kitchen", "ready"), ("admin", "out"), ("rider", "take")):
+            r = await api.act(OWNER, oid, action, **{"as": role})
+            assert r.status_code == 200, (role, action, r.text)
+            assert r.json()["board"]["role"] == role
+        code = store.get_order(oid).drop_code
+        assert (await api.act(OWNER, oid, "done", **{"as": "rider"})).status_code == 409   # the customer's code, like any rider
+        assert (await api.act(OWNER, oid, "done", code=code, **{"as": "rider"})).status_code == 200
+        assert store.get_order(oid).status == "delivered"
+        assert (await api.ok("/api/staff/day", OWNER, **{"as": "rider"}))
+        # the cash they collected is on the cashier's board under their name, and can be handed in
+        cash = [r for r in (await api.ok("/api/staff/board", OWNER))["riders"] if r["id"] == OWNER["id"]]
+        assert cash and cash[0]["cash"]["orders"] == 1 and "(owner)" in cash[0]["name"]

@@ -41,7 +41,7 @@ class Chapa:
 
     @staticmethod
     def new_tx_ref(prefix: str) -> str:
-        return f"{re.sub(r'[^A-Za-z0-9]', '', prefix)[:6] or 'K1'}-{secrets.token_hex(6)}"
+        return f"{re.sub(r'[^A-Za-z0-9]', '', prefix)[:6] or 'KT'}-{secrets.token_hex(6)}"
 
     def _headers(self) -> dict:
         return {"Authorization": f"Bearer {self.secret_key}", "Content-Type": "application/json"}

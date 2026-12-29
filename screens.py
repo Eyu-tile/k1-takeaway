@@ -1,4 +1,4 @@
-"""Text, photos and buttons for every screen, in the K1 Takeaway style. No Telegram calls here.
+"""Text, photos and buttons for every screen, in the KT Kitchen style. No Telegram calls here.
 
 Each function returns a Screen(text, kb, photo). `photo` is a URL, a local file path, or "".
 

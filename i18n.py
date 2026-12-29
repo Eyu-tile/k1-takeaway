@@ -205,8 +205,8 @@ T = {
     "daily_pick": {"en": "🍽 <b>Today's pick: {name}</b>\nFrom {price}",
                    "am": "🍽 <b>የዛሬ ምርጫ: {name}</b>\nከ{price} ጀምሮ",
                    "om": "🍽 <b>Filannoo har'aa: {name}</b>\n{price} irraa eegalee"},
-    "daily_title": {"en": "🍲 <b>Fresh today at K1 Takeaway</b>", "am": "🍲 <b>ዛሬ ትኩስ በK1 Takeaway</b>",
-                    "om": "🍲 <b>Har'a haaraa K1 Takeaway irratti</b>"},
+    "daily_title": {"en": "🍲 <b>Fresh today at KT Kitchen</b>", "am": "🍲 <b>ዛሬ ትኩስ በKT Kitchen</b>",
+                    "om": "🍲 <b>Har'a haaraa KT Kitchen irratti</b>"},
     "daily_line": {"en": "Made fresh today. Order in a tap and we'll bring it to you 🛵",
                    "am": "ዛሬ ትኩስ ተዘጋጅቷል። በአንድ ንክኪ ይዘዙ፣ እናደርስልዎታለን 🛵",
                    "om": "Har'a haaraa qophaa'e. Tuqaa tokkoon ajajaa, isiniif fidna 🛵"},
@@ -231,13 +231,13 @@ T = {
     "transfer": {
         "en": "📱 <b>Pay with {name}</b>\n\nSend <b>{total}</b> to:\n<code>{account}</code>{holder}\n\n"
               "Then send a <b>screenshot of the receipt</b> here 📸\nWe'll check it and start cooking right away.\n\n"
-              "🔒 Pay only to this account. K1 Takeaway never asks you to pay to another number by call or message.",
+              "🔒 Pay only to this account. KT Kitchen never asks you to pay to another number by call or message.",
         "am": "📱 <b>በ{name} ይክፈሉ</b>\n\n<b>{total}</b> ወደዚህ ይላኩ:\n<code>{account}</code>{holder}\n\n"
               "ከዚያ የደረሰኙን <b>ስክሪንሾት</b> እዚህ ይላኩ 📸\nአረጋግጠን ወዲያው ማብሰል እንጀምራለን።\n\n"
-              "🔒 ወደዚህ ሂሳብ ብቻ ይክፈሉ። K1 Takeaway በስልክ ወይም በመልዕክት ወደ ሌላ ቁጥር እንዲከፍሉ በፍጹም አይጠይቅም።",
+              "🔒 ወደዚህ ሂሳብ ብቻ ይክፈሉ። KT Kitchen በስልክ ወይም በመልዕክት ወደ ሌላ ቁጥር እንዲከፍሉ በፍጹም አይጠይቅም።",
         "om": "📱 <b>{name}n kaffalaa</b>\n\n<b>{total}</b> gara kanaatti ergaa:\n<code>{account}</code>{holder}\n\n"
               "Sana booda <b>suuraa nagahee</b> asitti ergaa 📸\nMirkaneessinee battalumatti bilcheessuu jalqabna.\n\n"
-              "🔒 Herrega kana qofatti kaffalaa. K1 Takeaway bilbilaan yookaan ergaan lakkoofsa biraatti akka kaffaltan gonkumaa isin hin gaafatu.",
+              "🔒 Herrega kana qofatti kaffalaa. KT Kitchen bilbilaan yookaan ergaan lakkoofsa biraatti akka kaffaltan gonkumaa isin hin gaafatu.",
     },
     "btn_other_pay": {"en": "← Other payment options", "am": "← ሌላ የክፍያ መንገድ", "om": "← Karaa kaffaltii biraa"},
 

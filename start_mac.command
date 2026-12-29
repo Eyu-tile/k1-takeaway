@@ -1,5 +1,5 @@
 #!/bin/bash
-# K1 Takeaway bot: one-step start on a Mac.
+# KT Kitchen bot: one-step start on a Mac.
 # Run it from Terminal with:  bash start_mac.command
 # First run: installs everything (2-3 minutes). Leave the window open; Ctrl+C stops the bot.
 cd "$(dirname "$0")" || exit 1
@@ -39,7 +39,7 @@ if [ ! -f .telegram_profile_done ]; then
 fi
 
 echo
-echo "🍽 K1 Takeaway bot is running. Keep this window open (the Mac won't sleep while it runs)."
+echo "🍽 KT Kitchen bot is running. Keep this window open (the Mac won't sleep while it runs)."
 echo "   Stop: Ctrl+C"
 echo
 while true; do

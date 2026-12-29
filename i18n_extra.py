@@ -26,7 +26,7 @@ T_EXTRA = {
         "order_not_found": "Order not found.",
         "cant_cancel": "The kitchen has already started on it, so it can't be cancelled here. "
                        "Please call us at {phone}.",
-        "open_in_telegram": "Please open this from the K1 Takeaway bot in Telegram.",
+        "open_in_telegram": "Please open this from the KT Kitchen bot in Telegram.",
         "bad_request": "Something in that request wasn't right. Please try again.",
         "too_big": "That's too much data in one go.",
         "receipt_none": "There's no transfer waiting for a receipt. Please place your order again.",
@@ -35,7 +35,7 @@ T_EXTRA = {
                        "the \"Successful\" screen in your telebirr or CBE app, or of the USSD message "
                        "(*889# / *127#): not a photo or a cut-out part.",
         "bad_photo": "Please choose a photo of yourself, smaller than 3 MB.",
-        "rider_already": "You're already on the K1 Takeaway team.",
+        "rider_already": "You're already on the KT Kitchen team.",
         "rider_pending": "Your rider application is already with the team. We'll message you soon.",
         "rider_phone": "Please share your phone number from Telegram first (one tap).",
         "rider_vehicle": "Please choose how you'll deliver.",
@@ -65,7 +65,7 @@ T_EXTRA = {
         "place_empty": "አድራሻ ያስገቡ ወይም ቦታውን በካርታ ላይ ያመልክቱ።",
         "order_not_found": "ትዕዛዙ አልተገኘም።",
         "cant_cancel": "ወጥ ቤቱ ሥራ ጀምሯል፣ ስለዚህ እዚህ መሰረዝ አይቻልም። እባክዎ በ{phone} ይደውሉልን።",
-        "open_in_telegram": "እባክዎ ይህን ከK1 Takeaway ቦት በቴሌግራም ይክፈቱ።",
+        "open_in_telegram": "እባክዎ ይህን ከKT Kitchen ቦት በቴሌግራም ይክፈቱ።",
         "bad_request": "በጥያቄው ውስጥ የሆነ ነገር ትክክል አልነበረም። እባክዎ እንደገና ይሞክሩ።",
         "too_big": "በአንድ ጊዜ በጣም ብዙ መረጃ ነው።",
         "receipt_none": "ደረሰኝ የሚጠብቅ ዝውውር የለም። እባክዎ እንደገና ያዝዙ።",
@@ -74,7 +74,7 @@ T_EXTRA = {
                        "የ\"Successful\" ገጹን ወይም የUSSD መልእክቱን (*889# / *127#) ሙሉ ስክሪንሾት ይላኩ፤ "
                        "ፎቶ ወይም የተቆረጠ ክፍል አይሁን።",
         "bad_photo": "እባክዎ ከ3 MB ያነሰ የራስዎን ፎቶ ይምረጡ።",
-        "rider_already": "አስቀድመው የK1 Takeaway ቡድን አባል ነዎት።",
+        "rider_already": "አስቀድመው የKT Kitchen ቡድን አባል ነዎት።",
         "rider_pending": "የአሽከርካሪ ማመልከቻዎ አስቀድሞ ለቡድኑ ደርሷል። በቅርቡ መልእክት እንልክልዎታለን።",
         "rider_phone": "እባክዎ መጀመሪያ ስልክ ቁጥርዎን ከቴሌግራም ያጋሩ (አንድ ንክኪ)።",
         "rider_vehicle": "እባክዎ እንዴት እንደሚያደርሱ ይምረጡ።",
@@ -105,7 +105,7 @@ T_EXTRA = {
         "order_not_found": "Ajajni hin argamne.",
         "cant_cancel": "Kushinaan hojii jalqabeera, kanaaf asitti haquun hin danda'amu. "
                        "Maaloo {phone} irratti nu bilbilaa.",
-        "open_in_telegram": "Maaloo kana bot K1 Takeaway Telegram keessaa banaa.",
+        "open_in_telegram": "Maaloo kana bot KT Kitchen Telegram keessaa banaa.",
         "bad_request": "Gaaffii sana keessa wanti tokko sirrii hin turre. Maaloo irra deebi'aa yaalaa.",
         "too_big": "Yeroo tokkotti odeeffannoon baay'ee guddaa dha.",
         "receipt_none": "Dabarsi nagahee eegu hin jiru. Maaloo irra deebi'aa ajajaa.",
@@ -114,7 +114,7 @@ T_EXTRA = {
                        "appii telebirr ykn CBE keessanii, ykn ergaa USSD (*889# / *127#) ergaa; suuraa ykn kutaa "
                        "muraame miti.",
         "bad_photo": "Maaloo suuraa keessanii 5 MB gadi ta'e filadhaa.",
-        "rider_already": "Duraanuu garee K1 Takeaway keessa jirtu.",
+        "rider_already": "Duraanuu garee KT Kitchen keessa jirtu.",
         "rider_pending": "Iyyannoon geessaa keessanii duraanuu garee biratti argama. Dhiyootti isin quunnamna.",
         "rider_phone": "Maaloo jalqaba lakkoofsa bilbilaa keessan Telegram irraa qoodaa (tuqaa tokko).",
         "rider_vehicle": "Maaloo akkamitti akka geessitan filadhaa.",

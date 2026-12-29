@@ -18,10 +18,10 @@ from tests.test_flow import CUSTOMER, STAFF, Harness
 from webapp import sign_init_data
 
 TOKEN = "123:TEST"
-TELEBIRR = {"name": "telebirr", "account": "0917000000", "holder": "K1 Takeaway", "on": True}
-AWASH = {"name": "Awash Bank", "account": "0132 0045 1234 00", "holder": "K1 Takeaway", "on": True}
-ABYSSINIA = {"name": "Bank of Abyssinia", "account": "1234 5678 90", "holder": "K1 Takeaway", "on": True}
-THIEF = {"name": "telebirr", "account": "0999999999", "holder": "K1 Takeaway", "on": True}
+TELEBIRR = {"name": "telebirr", "account": "0917000000", "holder": "KT Kitchen", "on": True}
+AWASH = {"name": "Awash Bank", "account": "0132 0045 1234 00", "holder": "KT Kitchen", "on": True}
+ABYSSINIA = {"name": "Bank of Abyssinia", "account": "1234 5678 90", "holder": "KT Kitchen", "on": True}
+THIEF = {"name": "telebirr", "account": "0999999999", "holder": "KT Kitchen", "on": True}
 
 
 async def _client(h: Harness) -> httpx.AsyncClient:

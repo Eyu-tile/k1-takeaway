@@ -58,18 +58,18 @@ def _count(store, table="orders") -> int:
 # ---- orders ------------------------------------------------------------------
 def test_create_order_is_idempotent_per_key_and_keeps_items(store):
     s = _session(store, delivery=True)
-    a = store.create_order(s, "K1", 90000, 5000, "cash", False, order_key="k-1", items=ITEMS, promo="X")
-    b = store.create_order(s, "K1", 90000, 5000, "cash", False, order_key="k-1", items=ITEMS)
+    a = store.create_order(s, "KT", 90000, 5000, "cash", False, order_key="k-1", items=ITEMS, promo="X")
+    b = store.create_order(s, "KT", 90000, 5000, "cash", False, order_key="k-1", items=ITEMS)
     assert a.id == b.id and _count(store) == 1
-    assert a.code == f"#K1-{200 + a.id}"
+    assert a.code == f"#KT-{200 + a.id}"
     assert a.items == ITEMS and a.order_key == "k-1" and a.promo == "X" and a.code_fails == 0
     assert len(a.drop_code) == 4 and a.total == 95000
     assert store.order_by_key(s.user_id, "k-1").id == a.id
     assert store.order_by_key(s.user_id, "other") is None
     # another customer may use the same key; no key means always a new order
-    other = store.create_order(_session(store, 2002), "K1", 1000, 0, "cash", False, order_key="k-1")
-    c = store.create_order(s, "K1", 1000, 0, "cash", False)
-    d = store.create_order(s, "K1", 1000, 0, "cash", False)
+    other = store.create_order(_session(store, 2002), "KT", 1000, 0, "cash", False, order_key="k-1")
+    c = store.create_order(s, "KT", 1000, 0, "cash", False)
+    d = store.create_order(s, "KT", 1000, 0, "cash", False)
     assert len({a.id, other.id, c.id, d.id}) == 4
     assert c.items == [] and c.order_key == ""
     assert store.get_order(a.id).items == ITEMS
@@ -78,7 +78,7 @@ def test_create_order_is_idempotent_per_key_and_keeps_items(store):
 def test_create_order_rejects_unknown_fields_and_saves_nothing(store):
     s = _session(store)
     with pytest.raises(ValueError):
-        store.create_order(s, "K1", 1000, 0, "cash", False, bogus=1)
+        store.create_order(s, "KT", 1000, 0, "cash", False, bogus=1)
     with pytest.raises(ValueError):
         store.update_order(1, bogus=1)
     assert _count(store) == 0
@@ -90,7 +90,7 @@ def test_create_order_same_key_from_many_threads_makes_one_order(store):
 
     def place():
         try:
-            ids.append(store.create_order(s, "K1", 1000, 0, "cash", False, order_key="same").id)
+            ids.append(store.create_order(s, "KT", 1000, 0, "cash", False, order_key="same").id)
         except Exception as e:  # pragma: no cover - shown on failure
             errors.append(e)
 
@@ -103,7 +103,7 @@ def test_create_order_same_key_from_many_threads_makes_one_order(store):
 
 
 def test_update_order_items_and_conditional_update(store):
-    o = store.create_order(_session(store, delivery=True), "K1", 1000, 0, "cash", False)
+    o = store.create_order(_session(store, delivery=True), "KT", 1000, 0, "cash", False)
     assert store.update_order(o.id, items=ITEMS).items == ITEMS
     # only from the listed statuses
     assert store.update_order_if(o.id, (db.READY,), status=db.OUT_FOR_DELIVERY) is None
@@ -124,7 +124,7 @@ def test_update_order_items_and_conditional_update(store):
 
 
 def test_bump_code_fail_counts(store):
-    o = store.create_order(_session(store, delivery=True), "K1", 1000, 0, "cash", False)
+    o = store.create_order(_session(store, delivery=True), "KT", 1000, 0, "cash", False)
     assert [store.bump_code_fail(o.id) for _ in range(3)] == [1, 2, 3]
     assert store.get_order(o.id).code_fails == 3
     assert store.bump_code_fail(999999) == 0
@@ -132,7 +132,7 @@ def test_bump_code_fail_counts(store):
 
 # ---- cash ----------------------------------------------------------------------
 def _delivered_cash(store, rider, total) -> db.Order:
-    o = store.create_order(_session(store, delivery=True), "K1", total, 0, "cash", False)
+    o = store.create_order(_session(store, delivery=True), "KT", total, 0, "cash", False)
     return store.update_order(o.id, status=db.DELIVERED, rider_id=rider)
 
 
@@ -178,7 +178,7 @@ def test_claim_from_failed_release_and_pending(store):
 
 def test_promo_uses_count_open_online_payments(store):
     s = _session(store)
-    store.create_order(s, "K1", 1000, 0, "cash", False, promo="SAVE")
+    store.create_order(s, "KT", 1000, 0, "cash", False, promo="SAVE")
     assert store.count_promo_uses("SAVE") == 1
     store.create_payment("p1", 1001, 900, {"promo": "SAVE"})
     store.create_payment("p2", 2002, 900, {"promo": "SAVE"})
@@ -227,7 +227,7 @@ def test_settings_and_ping(store):
 
 def test_reopening_runs_the_migration_again(store, tmp_path):
     again = Store(str(tmp_path / "t.db"), TEST_DATABASE_URL, TOKEN)
-    o = again.create_order(_session(again), "K1", 1000, 0, "cash", False, order_key="k", items=ITEMS)
+    o = again.create_order(_session(again), "KT", 1000, 0, "cash", False, order_key="k", items=ITEMS)
     assert o.items == ITEMS
 
 
@@ -237,7 +237,7 @@ def test_old_sqlite_file_gets_new_columns(tmp_path):
     with sqlite3.connect(path) as c:
         c.executescript(db.SCHEMA)  # the first version: no later columns
         c.execute("INSERT INTO orders (code, user_id, chat_id, cart, fulfillment, subtotal, delivery_fee, total, "
-                  "payment, created_at) VALUES ('#K1-201', 1, 1, '{}', 'pickup', 1, 0, 1, 'cash', 1)")
+                  "payment, created_at) VALUES ('#KT-201', 1, 1, '{}', 'pickup', 1, 0, 1, 'cash', 1)")
     store = Store(path)
     o = store.get_order(1)
     assert o.items == [] and o.order_key == "" and o.code_fails == 0

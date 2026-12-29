@@ -34,7 +34,7 @@ def _delivered_order(store: Store):
     s = Session(user_id=CUSTOMER["id"], chat_id=CUSTOMER["id"], name="Abel", cart={"meat-3": 1},
                 fulfillment="pickup")
     store.save_session(s)
-    o = store.create_order(s, "K1", subtotal=118000, delivery_fee=0, payment="cash", paid=False)
+    o = store.create_order(s, "KT", subtotal=118000, delivery_fee=0, payment="cash", paid=False)
     return store.update_order(o.id, status=DELIVERED)
 
 

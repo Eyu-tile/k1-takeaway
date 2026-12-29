@@ -200,7 +200,7 @@ class OpsMixin:
         except RuntimeError:
             return
         loop.create_task(self._quietly(self.dm(self.ctx, self.ids_with_role(OWNER),
-            "🚨 <b>Security alert</b>\nThe payment accounts saved in the database were changed outside K1 Takeaway "
+            "🚨 <b>Security alert</b>\nThe payment accounts saved in the database were changed outside KT Kitchen "
             "(not through the staff app). They are <b>ignored</b>: customers see the accounts from the original "
             "settings.\n\nOpen the staff app → Shop → Payment accounts, check them and save again. Then change "
             "the database password (Turso token)."), "payment tamper alert"))
@@ -256,7 +256,7 @@ class OpsMixin:
             self.__dict__.pop("_pay_pending", None)
             return {"live": True}
         token = secrets.token_urlsafe(12)
-        text = ("🔐 <b>Confirm the payment accounts</b>\nSomeone using your K1 Takeaway staff app wants customers "
+        text = ("🔐 <b>Confirm the payment accounts</b>\nSomeone using your KT Kitchen staff app wants customers "
                 "to pay into:\n" + "\n".join(f"• <b>{escape(a['name'])}</b>: <code>{escape(a['account'])}</code>"
                                                + (f" ({escape(a['holder'])})" if a["holder"] else "") for a in fresh)
                 + "\n\nAll changes:\n" + "\n".join(self._pay_lines(old, got))
@@ -950,7 +950,7 @@ class OpsMixin:
             return
         if self.cfg.webapp_url.startswith("https://"):  # one form in the Mini App instead of a chat back-and-forth
             await msg.reply_text(
-                "🛵 <b>Ride with K1 Takeaway</b>\n\nTap below to fill in the short rider form: your phone, how you "
+                "🛵 <b>Ride with KT Kitchen</b>\n\nTap below to fill in the short rider form: your phone, how you "
                 "deliver, and a photo. It takes a minute.",
                 reply_markup=Kb([[Btn("🛵 Open the rider form", web_app=WebAppInfo(self.cfg.webapp_url + "#rider"))]]))
             return
@@ -959,7 +959,7 @@ class OpsMixin:
                                     plate="", photo_file="", step="phone", status="draft", created_at=time.time())
         self._applying.add(user.id)
         await msg.reply_text(
-            "🛵 <b>Ride with K1 Takeaway</b>\n\nFour quick steps and the team will review your application.\n\n"
+            "🛵 <b>Ride with KT Kitchen</b>\n\nFour quick steps and the team will review your application.\n\n"
             "<b>1/4</b> Share your phone number with the button below 👇 (it must be the number of this "
             "Telegram account).",
             reply_markup=ReplyKeyboardMarkup([[KeyboardButton("📱 Share my phone number", request_contact=True)]],
@@ -1076,7 +1076,7 @@ class OpsMixin:
         elif parts[1] == "send" and a["step"] == "review":
             self.store.save_application(user.id, status="pending", step="", created_at=time.time())
             self._applying.discard(user.id)
-            await msg.edit_text("📨 <b>Application sent!</b> The K1 Takeaway team will review it and message you "
+            await msg.edit_text("📨 <b>Application sent!</b> The KT Kitchen team will review it and message you "
                                 "here.")
             await self.notify_application(ctx, self.store.application(user.id))
 
@@ -1126,7 +1126,7 @@ class OpsMixin:
                                         vehicle=vehicle, plate=plate, photo_file=photo_file, step="",
                                         status="pending", created_at=time.time())
         try:
-            await ctx.bot.send_message(uid, "📨 <b>Application sent!</b> The K1 Takeaway team will review it and "
+            await ctx.bot.send_message(uid, "📨 <b>Application sent!</b> The KT Kitchen team will review it and "
                                             "message you here.")
         except TelegramError:
             pass
@@ -1162,11 +1162,11 @@ class OpsMixin:
                 # off duty until they switch on, as the welcome message says
                 self.store.update_staff(user_id, phone=a["phone"], vehicle=a["vehicle"], plate=a["plate"], on_duty=0)
                 self.forget_roles()
-            await self.dm(ctx, [user_id], "🎉 <b>You're in!</b> Welcome to the K1 Takeaway riders.\n\n"
+            await self.dm(ctx, [user_id], "🎉 <b>You're in!</b> Welcome to the KT Kitchen riders.\n\n"
                                           "Open the staff app and switch <b>On duty</b> when you're ready for jobs. "
                                           "New deliveries will come to you here.", self.staff_app_button())
             return f"✅ Approved by {escape(self.staff_name(by))}"
-        await self.dm(ctx, [user_id], "Thank you for applying to ride with K1 Takeaway 🙏 We can't take you on "
+        await self.dm(ctx, [user_id], "Thank you for applying to ride with KT Kitchen 🙏 We can't take you on "
                                       "right now.")
         return f"❌ Rejected by {escape(self.staff_name(by))}"
 

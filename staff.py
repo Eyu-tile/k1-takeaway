@@ -1,4 +1,4 @@
-"""The K1 Takeaway team: the owner, cashiers (stored as the "admin" role), kitchen and riders.
+"""The KT Kitchen team: the owner, cashiers (stored as the "admin" role), kitchen and riders.
 
 The owner runs everything: the team, the shop settings, the menu, the map, reports. A cashier works the
 orders only: accept or reject, assign riders, check receipts, move orders on, take riders' cash.
@@ -799,7 +799,7 @@ class StaffMixin:
             and q.message.chat.type != "private"
         role = self.role_of(user.id)
         if role is None:  # in the staff group too: being in the group isn't being on the team
-            return await q.answer("Only the K1 Takeaway team can do this.", show_alert=True)
+            return await q.answer("Only the KT Kitchen team can do this.", show_alert=True)
         action = "take" if parts[0] == "r" else GROUP_ACTIONS.get(parts[1])
         if action is None:
             return await q.answer()
@@ -973,7 +973,7 @@ class StaffMixin:
 
     async def welcome_member(self, ctx, user: dict, role: str, chat_id: int | None = None) -> None:
         name = " ".join(x for x in (user.get("first_name"), user.get("last_name")) if x) or "Team member"
-        text = (f"❤️ Welcome to the K1 Takeaway team, {escape(user.get('first_name') or name)}!\n"
+        text = (f"❤️ Welcome to the KT Kitchen team, {escape(user.get('first_name') or name)}!\n"
                 f"Your role: <b>{ROLE_LABEL[role]}</b>.\n\n{self.JOBS[role]}")
         try:
             await ctx.bot.send_message(chat_id or user["id"], text, parse_mode="HTML",
@@ -1012,7 +1012,7 @@ class StaffMixin:
         kb = self.staff_app_button("📋 Open my dashboard")
         role = self.role_of(update.effective_user.id)
         await update.effective_message.reply_text(
-            f"📋 Your K1 Takeaway dashboard ({ROLE_LABEL[role]}). Tap the shop button inside it for the customer menu."
+            f"📋 Your KT Kitchen dashboard ({ROLE_LABEL[role]}). Tap the shop button inside it for the customer menu."
             if kb else "The staff app needs the bot to run on its https address.",
             reply_markup=kb)
 
@@ -1207,7 +1207,7 @@ class StaffMixin:
             if uid not in listed:
                 name = next((o.rider_name for o in orders if o.rider_id == uid and o.rider_name), "") or \
                     next((o.rider_name for o in self.store.unsettled_cash(uid) if o.rider_name), "")
-                out.append({"id": uid, "name": (name or "Rider") + " (left the team)", "phone": "", "busy": 0,
+                out.append({"id": uid, "name": (name or "Rider") + (" (owner)" if uid in self.cfg.owner_ids else " (left the team)"), "phone": "", "busy": 0,
                             "pos": None, "on_duty": False, "cash": c, "vehicle": "", "plate": "", "former": True})
         return out
 

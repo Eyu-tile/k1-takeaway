@@ -66,7 +66,7 @@ async def test_request_shape_and_parsing():
     assert "server-side-fallback-2026-07-01" in seen["beta"]
     assert "<message>yes spris juice and no butter" in body["messages"][0]["content"]
     system = body["system"][0]["text"]
-    assert "meat-3" in system and "K1 Takeaway" in system  # menu ids and brand are in the system prompt
+    assert "meat-3" in system and "KT Kitchen" in system  # menu ids and brand are in the system prompt
 
     assert it.source == "claude"
     assert it.upsell == "accept"

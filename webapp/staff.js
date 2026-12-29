@@ -1,4 +1,4 @@
-/* K1 Takeaway team screens, inside the same Mini App:
+/* KT Kitchen team screens, inside the same Mini App:
      owner          everything: the order board, Sales, Map, Menu, and More (team, stats, offers, rules, builder, payments)
      cashier        the order board and the day's sales (stored as the "admin" role): accept, reject, receipts, riders' cash, shop open/closed
      operator       phone orders, and every receipt before it reaches the cashier
@@ -10,12 +10,14 @@
 (() => {
   "use strict";
   const G = window.K1;
-  const { $, esc, api, money, haptic, clock, tg, ic } = G;
+  const { $, esc, money, haptic, clock, tg, ic } = G;
   const { paint: signs, strip } = window.K1Icons;
   const toast = (m) => G.toast(strip(m).trim());
   const setSheet = (html) => G.setSheet(signs(html));
 
   let role = null;
+  let viewAs = "";           // the owner is looking at (and working in) someone's screen: admin | operator | waiter | kitchen | rider
+  const api = (path, body, ...rest) => G.api(path, viewAs ? Object.assign({ as: viewAs }, body) : body, ...rest);
   let tab = "orders";        // orders | sales | history | map | menu | more, and under More: team | reports | offers | rules | builder | payments
   let B = null;              // the last board from the server
   let team = null;
@@ -66,7 +68,7 @@
     }
     return msg;
   }
-  // the status words inside "Order #K1-12 is already 👨‍🍳 cooking."
+  // the status words inside "Order #KT-12 is already 👨‍🍳 cooking."
   const STATE_WORD = { NEW: "New", COOKING: "Cooking", READY: "Ready", "OUT FOR DELIVERY": "On the way", DONE: "Delivered", REJECTED: "Rejected", "CANCELLED BY CUSTOMER": "Cancelled" };
   const SERVER_SAYS = [
     [/^Too late, (.+) took (#?[\w-]+)\.$/, "Too late, {1} took {2}."],
@@ -180,7 +182,7 @@
     if (nb.v != null) boardV = nb.v;
     // an owner changed this person's job (or took it away) while the app was open: follow at once
     const moved = nb.role && role && nb.role !== role;
-    if (moved) { role = nb.role; tab = "orders"; lastSig = ""; toast("Your job here is now: " + (ROLE_LABEL[role] || role)); }
+    if (moved) { viewAs = ""; role = nb.role; tab = "orders"; lastSig = ""; toast("Your job here is now: " + (ROLE_LABEL[role] || role)); }
     B = nb;
     if (nb.cfg != null) { const was = cfgSeen; cfgSeen = nb.cfg; if (was != null && was !== nb.cfg && !moved) configChanged(); }
     if (offline) { offline = false; showOffline(); }
@@ -220,7 +222,7 @@
   // taken off the team while the app was open: back to the customer menu
   function left() {
     window.K1Staff.stop();
-    G.toast(S("You're no longer on the K1 Takeaway team."));
+    G.toast(S("You're no longer on the KT Kitchen team."));
     G.go("home");
   }
   function showOffline() {
@@ -268,6 +270,14 @@
 
   // ---------------- frame ----------------
   const MORE = { team: "Team", reports: "Stats", offers: "Offers and messages", rules: "Shop rules", builder: "Beyaynetu builder", payments: "Payment accounts" };
+  const SCREENS = [["admin", "orders", "Accept orders, riders, the day's sales"], ["operator", "phone", "Phone orders, receipts to check"], ["waiter", "table", "Table orders"], ["kitchen", "pot", "Tickets to cook"], ["rider", "bike", "Deliveries and the customer's code"]];
+  // the owner steps into a role's screen ("" = back to their own)
+  function lookAs(r) {
+    if (role === "rider") stopGps();
+    viewAs = r; role = r || "owner"; tab = r ? "orders" : "more";
+    B = null; boardV = null; lastSig = ""; lastNew = -1; kSeen = null; sheet = null; sheetBack = 0; actGen++;
+    paint(); refresh(true).finally(() => schedule()); window.scrollTo(0, 0); G.syncBack();
+  }
   const SHOP_TABS = ["offers", "rules", "builder", "payments"];   // the shop's settings: loaded and dropped together
   const isShop = () => SHOP_TABS.includes(tab);
   const FORM_TABS = ["menu", "team", "reports"].concat(SHOP_TABS);   // they repaint when opened or after a save, not on every poll
@@ -286,7 +296,8 @@
       role === "rider" ? [["orders", "bike", S("My jobs")], ["history", "orders", S("History")]] : role === "admin" ? [["orders", "orders", S("Orders")], ["sales", "chart", S("Sales")]] : [];
     const docked = sub && isShop() && tab !== "offers";   // a form with its Save button at the foot of the screen
     const top = sub ? '<header class="hd staff-top"><button class="rnd" data-tab="more" aria-label="' + S("Back") + '">' + ic("back") + "</button><h1>" + sub + "</h1></header>" :
-      '<header class="hd staff-top"><img src="/assets/brand/mark.svg" alt="K1 Takeaway" width="38" height="39"><div class="grow"><h1>' + esc(S(ROLE_LABEL[role] || role)) + "</h1><small>" + S("Staff") + "</small></div>" +
+      '<header class="hd staff-top">' + (viewAs ? '<button class="rnd" data-viewas="" aria-label="Back to the owner screens">' + ic("back") + "</button>" : '<img src="/assets/brand/mark.svg" alt="" width="38" height="39">') +
+      '<div class="grow"><h1>' + esc(S(ROLE_LABEL[role] || role)) + "</h1><small>" + (viewAs ? "Owner view" : "KT Kitchen") + "</small></div>" +
       (B && MANAGER() ? '<button class="shop-switch' + (B.shop_open ? " on" : "") + '" data-shop="' + (B.shop_open ? 0 : 1) + '" aria-pressed="' + !!B.shop_open + '"><b>' + S(B.shop_open ? "Open" : "Closed") + '</b><span class="toggle' + (B.shop_open ? " on" : "") + '"><i></i></span></button>' : "") +
       '<button class="rnd sm lang" data-langs="1" aria-label="' + esc(G.langLabel ? G.langLabel() : "Language") + '">' + esc(G.langShort ? G.langShort() : "EN") + "</button>" +
       '<button class="rnd sm" data-go="home" title="' + S("Customer menu") + '" aria-label="' + S("Customer menu") + '">' + ic("store", 19) + "</button></header>";
@@ -330,9 +341,10 @@
   function moreTab() {
     const row = (id, icon, note) => '<button class="item" data-tab="' + id + '"><span class="ci">' + ic(icon) + '</span><span class="t"><b>' + MORE[id] + "</b><small>" + note + "</small></span>" + ic("next", 18) + "</button>";
     const n = B.applications || 0;
-    return '<h2>Run the shop</h2><div class="card list">' + row("team", "team", n ? n + " rider application" + (n > 1 ? "s" : "") + " waiting" : "Invites, riders, blocked customers") + row("reports", "chart", "Sales, ratings, top dishes") +
+    return '<h2>Run the shop</h2><div class="card list">' + row("team", "team", n ? n + " rider application" + (n > 1 ? "s" : "") + " waiting" : "Add a cashier, waiter, kitchen, rider…") + row("reports", "chart", "Sales, ratings, top dishes") +
       row("offers", "tag", "Pop-up, discount, daily dish, codes") + '</div><h2>Settings</h2><div class="card list">' + row("rules", "gear", "Hours, delivery fee, alarms, loyalty") +
-      row("builder", "pot", "Injera, wot, vegetables and prices") + row("payments", "cash", "Cash, telebirr, CBE") + "</div>";
+      row("builder", "pot", "Injera, wot, vegetables and prices") + row("payments", "cash", "Cash, telebirr, CBE") + '</div><h2>Team screens</h2><div class="card list">' +
+      SCREENS.map(([r, icon, note]) => '<button class="item" data-viewas="' + r + '"><span class="ci">' + ic(icon) + '</span><span class="t"><b>' + ROLE_LABEL[r] + "</b><small>" + note + "</small></span>" + ic("next", 18) + "</button>").join("") + "</div>";
   }
 
   // ---------------- managers: the cashier's screen ----------------
@@ -659,7 +671,7 @@
     const cash = B.cash || { amount: 0, orders: 0 };
     return '<div class="card duty' + (B.on_duty ? " on" : "") + '"><div class="row-between"><div><b>' + (B.on_duty ? "🟢 " + S("On duty") : "⚪️ " + S("Off duty")) + '</b><div class="hint">' +
         S(B.on_duty ? "Orders the cashier sends out come to you: pick one up." : "You won't get new jobs. Switch on when you're ready.") + "</div></div>" +
-        '<button class="toggle' + (B.on_duty ? " on" : "") + '" data-duty="' + (B.on_duty ? 0 : 1) + '" aria-pressed="' + !!B.on_duty + '" aria-label="' + S("On duty") + '"><i></i></button></div></div>' +
+        (viewAs ? "" : '<button class="toggle' + (B.on_duty ? " on" : "") + '" data-duty="' + (B.on_duty ? 0 : 1) + '" aria-pressed="' + !!B.on_duty + '" aria-label="' + S("On duty") + '"><i></i></button>') + '</div></div>' +
       gpsCard(mine.length > 0) +
       (pinned.length ? '<div class="card map-card"><div id="rider-slot" class="map-slot"></div></div>' : "") +
       '<div class="stats"><div><small>' + S("Delivered today") + "</small><b>" + (doneToday.delivered || 0) + "</b></div><div><small>" + S("Cash in hand") + "</small><b>" + money(cash.amount) + "</b></div></div>" +
@@ -846,7 +858,7 @@
         '<div class="app-row">' + (a.photo ? '<img class="app-photo" ' + (photos[a.id] ? 'src="' + photos[a.id] + '"' : "") + ' alt="">' : '<div class="app-photo none">🛵</div>') +
         "<div><b>" + esc(a.name) + "</b>" + (a.username ? ' <small class="muted">@' + esc(a.username) + "</small>" : "") + "<br>" + phoneLink(a.phone) + ' <small class="pay-tag ok">✓ own number</small><br><small>' + esc(a.vehicle) + (a.plate ? " · " + esc(a.plate) : "") + " · applied " + ago(a.at) + " ago</small></div></div>" +
         '<div class="oc-act"><button class="btn block sm" data-app="' + a.id + '" data-ok="1">Approve <i>✓</i></button><button class="ghost danger" data-app="' + a.id + '" data-ok="0">Reject</button></div></div>').join("") : "") +
-      (bot ? '<div class="card"><h3>Find riders</h3><p class="hint">Share this link in your channel. Riders sign up with their own Telegram phone number, and you approve them here.</p><code class="inv-code">https://t.me/' + esc(bot) + '?startapp=rider</code><div class="rj-btns"><button class="mini" data-share="https://t.me/' + esc(bot) + '?startapp=rider" data-text="Ride with K1 Takeaway. Sign up here:">📤 Share</button><button class="mini" data-copy="https://t.me/' + esc(bot) + '?startapp=rider">⧉ Copy</button></div></div>' : "") +
+      (bot ? '<div class="card"><h3>Find riders</h3><p class="hint">Share this link in your channel. Riders sign up with their own Telegram phone number, and you approve them here.</p><code class="inv-code">https://t.me/' + esc(bot) + '?startapp=rider</code><div class="rj-btns"><button class="mini" data-share="https://t.me/' + esc(bot) + '?startapp=rider" data-text="Ride with KT Kitchen. Sign up here:">📤 Share</button><button class="mini" data-copy="https://t.me/' + esc(bot) + '?startapp=rider">⧉ Copy</button></div></div>' : "") +
       '<div class="card"><h3>Invite someone</h3><p class="hint">Each link works once, for one person, for 7 days. They open it, tap Start, and they\'re in.</p>' +
       '<div class="inv-row">' + team.can_invite.map((r) => '<button class="chip" data-invite="' + r + '">+ ' + labels[r] + "</button>").join("") + "</div>" +
       (invite ? '<div class="inv-link"><small>' + esc(labels[invite.role]) + ' invite</small><code>' + esc(invite.link) + '</code><div class="rj-btns"><button class="mini" data-share="' + esc(invite.link) +
@@ -1264,7 +1276,7 @@
       (own ? '<div class="end"><button class="mini danger" data-paydel="' + i + '">Remove</button></div>' : "") + "</div>").join("");
     return (own ? "" : '<div class="closed">Only the owner can change these. You can see them.</div>') +
       (payData.waiting ? '<div class="card waitok"><b>🔐 Waiting for your OK in Telegram</b><div class="hint">' +
-        "Open your chat with the K1 Takeaway bot and tap <b>Confirm</b> (within 10 minutes). Customers keep seeing the old accounts until you do. " +
+        "Open your chat with the KT Kitchen bot and tap <b>Confirm</b> (within 10 minutes). Customers keep seeing the old accounts until you do. " +
         'If you didn\'t make this change, tap Cancel there.</div><button class="mini" data-payreload>↻ I confirmed it</button></div>' : "") +
       '<div class="card"><div class="row-between"><div><h3>Cash</h3><div class="hint">Cash on delivery, or at pickup.</div></div>' + tog("data-paycash", payData.cash, "Cash") + "</div></div>" +
       '<p class="hint">Customers see every account that is shown, with its number, and send a receipt after paying. telebirr and CBE screenshots are checked automatically; for other banks and wallets the cashier checks the receipt by eye.</p>' +
@@ -1362,6 +1374,7 @@
     }
     if (t.hasAttribute("data-kfull")) { try { tg.requestFullscreen(); } catch (err) { /* not offered here */ } setTimeout(() => { lastSig = ""; paint(); }, 600); return; }
     if (t.hasAttribute("data-open")) { e.preventDefault(); if (tg && tg.openLink) tg.openLink(t.href); else window.open(t.href); return; }
+    if (d.viewas !== undefined) { haptic("light"); return lookAs(d.viewas); }
     if (d.tab) { if (tab === "team" && d.tab !== "team") dropPhotos(); tab = d.tab; invite = null; if (tab === "team") team = null; if (tab === "reports") report = null; if (tab === "sales" || tab === "history") { sheet = null; sheetBack = 0; } if (isShop()) { shopRules = null; promoList = null; annData = null; annDraft = null; dmData = null; dmDraft = null; } if (tab === "menu") edits = null; lastSig = ""; paint(); window.scrollTo(0, 0); G.syncBack(); return; }
     if (t.hasAttribute("data-cfgreload")) { cfgStrip(false); dropLoaded(null); lastSig = ""; paint(); haptic("light"); return; }
     if (d.dayback) { sheetBack = Math.max(0, Math.min(60, sheetBack + Number(d.dayback))); sheet = null; lastSig = ""; paint(); haptic("light"); return; }
@@ -1459,7 +1472,7 @@
       lastSig = ""; paint(); return;
     }
     if (d.share) {
-      const url = "https://t.me/share/url?url=" + encodeURIComponent(d.share) + "&text=" + encodeURIComponent(d.text || "Join the K1 Takeaway team: open this link and tap Start.");
+      const url = "https://t.me/share/url?url=" + encodeURIComponent(d.share) + "&text=" + encodeURIComponent(d.text || "Join the KT Kitchen team: open this link and tap Start.");
       if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url);
       return;
     }
@@ -1746,14 +1759,15 @@
   // ---------------- open / close ----------------
   window.K1Staff = {
     open(r) {
-      role = r; G._view = "staff"; G.setView("staff");
+      if (r !== "owner") viewAs = "";
+      role = viewAs || r; G._view = "staff"; G.setView("staff");
       window.onscroll = null;
       lastSig = ""; lastNew = -1; kSeen = null;
       paint(); refresh(true).finally(() => schedule());
       window.scrollTo(0, 0);
     },
     stop() { clearTimeout(timer); timer = null; loop++; if (boardCtl) boardCtl.abort(); G._view = null; stopGps(); dropPhotos(); if (kLock) { kLock.release().catch(() => {}); kLock = null; } },
-    canGoBack() { return MANAGER() && tab !== "orders"; },
-    back() { if (MANAGER() && tab !== "orders") { if (tab === "team") dropPhotos(); tab = MORE[tab] ? "more" : "orders"; lastSig = ""; paint(); return true; } return false; },
+    canGoBack() { return !!viewAs || MANAGER() && tab !== "orders"; },
+    back() { if (MANAGER() && tab !== "orders") { if (tab === "team") dropPhotos(); tab = MORE[tab] ? "more" : "orders"; lastSig = ""; paint(); return true; } if (viewAs) { lookAs(""); return true; } return false; },
   };
 })();

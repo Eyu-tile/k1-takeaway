@@ -1,4 +1,4 @@
-/* K1 Takeaway Mini App: warm paper, white cards, one maroon. The customer's screens and the shared pieces;
+/* KT Kitchen Mini App: warm paper, white cards, one maroon. The customer's screens and the shared pieces;
    the team's own screens add staff.css. */
 @font-face { font-family: "Urbanist"; src: url("/assets/fonts/Urbanist.woff2") format("woff2"), url("/assets/fonts/Urbanist.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
 
@@ -28,7 +28,12 @@ body { overscroll-behavior-y: none; overflow-wrap: break-word; min-height: 100vh
 /* never wider than the phone: long words (Afaan Oromo) and large phone text wrap inside their boxes */
 html, body { overflow-x: hidden; }
 @supports (overflow: clip) { html, body { overflow-x: clip; } }
-#app { padding: var(--safe-t) var(--safe-r) 0 var(--safe-l); }
+/* the name and logo, on top of every page (the team's own header already carries them; the loading screen shows them big) */
+:root { --bar: calc(40px + var(--safe-t)); }
+.brandbar { position: sticky; top: 0; z-index: 21; height: var(--bar); padding-top: var(--safe-t); display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--bg); color: var(--p); font-size: 16px; } .brandbar b { font-weight: 800; }
+body:has(#splash) .brandbar, body:has(.staff-top > img) .brandbar { display: none; }
+body:has(.staff-top > img) #app { padding-top: var(--safe-t); }
+#app { padding: 0 var(--safe-r) 0 var(--safe-l); }
 button { font: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; text-align: inherit; touch-action: manipulation; }
 a { color: var(--p); text-decoration: none; }
 input, textarea, select { font: inherit; color: var(--ink); }
@@ -53,7 +58,7 @@ b { font-weight: 700; }
 .hd { display: flex; align-items: center; gap: 10px; min-height: 48px; }
 .hd > h1 { flex: 1; min-width: 0; }
 .hd small { display: block; }
-.hd.stick { position: sticky; top: 0; z-index: 20; flex-wrap: wrap; margin: calc(-16px - var(--safe-t)) -16px 0; padding: calc(16px + var(--safe-t)) 16px 8px; background: var(--bg); }
+.hd.stick { position: sticky; top: var(--bar); z-index: 20; flex-wrap: wrap; margin: -16px -16px 0; padding: 12px 16px 8px; background: var(--bg); }
 .row { display: flex; align-items: center; gap: 10px; }
 .between { justify-content: space-between; }
 .two > * { flex: 1; }
@@ -202,10 +207,10 @@ textarea.field { min-height: 76px; }
 .pad.docked .center .tag { margin-top: 2px; }
 
 /* ---------- tracking ---------- */
-.tmap { position: relative; margin-top: calc(-1 * var(--safe-t)); height: calc(390px + var(--safe-t)); background: #E6DFDA; overflow: hidden; }
+.tmap { position: relative; height: 390px; background: #E6DFDA; overflow: hidden; }
 .tmap .map-slot, .tmap .map { position: absolute; inset: 0; }
 .map-slot, .map { isolation: isolate; z-index: 0; }   /* keeps the map's own layers under the buttons laid over it */
-.over { position: absolute; z-index: 5; left: 16px; right: 16px; top: calc(16px + var(--safe-t)); display: flex; align-items: center; gap: 10px; max-width: 608px; margin: 0 auto; }
+.over { position: absolute; z-index: 5; left: 16px; right: 16px; top: 16px; display: flex; align-items: center; gap: 10px; max-width: 608px; margin: 0 auto; }
 .float { flex: 1; min-width: 0; background: #fff; border-radius: 26px; padding: 8px 18px; min-height: 48px; display: flex; flex-direction: column; justify-content: center; } .float b { font-size: 16px; line-height: 1.3; }
 .tsheet { position: relative; z-index: 6; margin: -28px auto 0; max-width: 640px; background: #fff; border-radius: 32px 32px 0 0; padding: 20px 16px calc(120px + var(--safe-b)); display: flex; flex-direction: column; gap: 14px; }
 .big { font-size: 23px; }
@@ -272,7 +277,7 @@ textarea.field { min-height: 76px; }
 .rd-ph { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; align-self: center; }
 
 /* ---------- splash ---------- */
-.splash { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; } .splash-name { font-size: 20px; font-weight: 800; color: var(--p); }
+.splash { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; } .splash-name { font-size: 28px; font-weight: 800; color: var(--p); }
 .splash-bar { width: 120px; height: 4px; border-radius: 4px; background: var(--t2); overflow: hidden; } .splash-bar i { display: block; width: 40%; height: 100%; background: var(--p); border-radius: 4px; animation: load 1s ease-in-out infinite alternate; }
 @keyframes load { from { transform: translateX(-60%); } to { transform: translateX(200%); } }
 

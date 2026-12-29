@@ -125,7 +125,7 @@ def awash(seed: int = 1) -> bytes:
 
 def _say(d: ImageDraw.ImageDraw, x: int, y: int, lines: int, colour, centre: int = 0) -> None:
     font = ImageFont.load_default(size=30)
-    text = "Completed ETB830.61 transfer From Abebe Kebede to K1 Takeaway on 21/12/2026 FT26355H0BYK"
+    text = "Completed ETB830.61 transfer From Abebe Kebede to KT Kitchen on 21/12/2026 FT26355H0BYK"
     for k in range(lines):
         line = text[k * 34:(k + 1) * 34] or "Service Charge"
         at = centre - int(d.textlength(line, font=font)) // 2 if centre else x

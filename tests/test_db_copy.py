@@ -129,8 +129,8 @@ def busy_day(store: Store) -> None:
         s = store.get_session(uid, uid, f"U{uid}")
         s.cart, s.fulfillment, s.address, s.phone = {"kitfo": 2}, "delivery", "Bole", "+251911000000"
         store.save_session(s)
-        o = store.create_order(s, "K1", 1000 * uid, 100, "cash", False, order_key=f"k{uid}")
-        assert store.create_order(s, "K1", 1000 * uid, 100, "cash", False, order_key=f"k{uid}").id == o.id
+        o = store.create_order(s, "KT", 1000 * uid, 100, "cash", False, order_key=f"k{uid}")
+        assert store.create_order(s, "KT", 1000 * uid, 100, "cash", False, order_key=f"k{uid}").id == o.id
         store.update_order_if(o.id, (db.NEW,), status=db.ACCEPTED, accepted_at=1.0)
         store.update_order_if(o.id, (db.ACCEPTED,), rider_id=7, rider_name="R7")
         assert store.update_order_if(o.id, (db.ACCEPTED,), rider_id=8, rider_name="R8") is None
@@ -177,11 +177,11 @@ def test_new_orders_get_the_same_numbers_after_a_reload(remote):
     remote.execute("DELETE FROM orders WHERE id = (SELECT MAX(id) FROM orders)")   # AUTOINCREMENT must not reuse it
     store.conn._drop()                                                                 # forces a fresh copy
     s = store.get_session(1, 1)
-    o = store.create_order(s, "K1", 500, 0, "cash", False)
+    o = store.create_order(s, "KT", 500, 0, "cash", False)
     ready(store)
-    o2 = store.create_order(s, "K1", 500, 0, "cash", False)
+    o2 = store.create_order(s, "KT", 500, 0, "cash", False)
     ready(store)
-    assert (o.code, o2.code) == ("#K1-204", "#K1-205") and dump(store.conn.local) == dump(remote)
+    assert (o.code, o2.code) == ("#KT-204", "#KT-205") and dump(store.conn.local) == dump(remote)
 
 
 def test_unknown_write_outcome_reloads_the_copy(remote):
@@ -277,10 +277,10 @@ def test_a_lost_answer_is_not_saved_twice(behind):
     store = open_store()
     s = store.get_session(1, 1, "A")
     FakeTurso.fail_next_write = True                # saved on Turso, but the answer never comes back
-    o = store.create_order(s, "K1", 500, 0, "cash", False)
+    o = store.create_order(s, "KT", 500, 0, "cash", False)
     ready(store, timeout=10)
     assert behind.execute("SELECT COUNT(*) FROM orders").fetchone()[0] == 1
-    assert dump(store.conn.local) == dump(behind) and o.code == "#K1-201"
+    assert dump(store.conn.local) == dump(behind) and o.code == "#KT-201"
 
 
 def test_a_change_turso_refuses_is_reported_and_the_rest_saved(behind):
@@ -305,7 +305,7 @@ def test_a_deploy_hands_the_copy_over_without_missing_a_write(behind, monkeypatc
     assert new.conn.local is not None and new.conn.shared and old.conn.shared
     assert not new.conn.primary and old.conn.primary   # the timed jobs stay on the old one meanwhile
     s = old.get_session(9, 9, "Late")
-    late = old.create_order(s, "K1", 700, 0, "cash", False)   # the old instance still taking orders
+    late = old.create_order(s, "KT", 700, 0, "cash", False)   # the old instance still taking orders
     new.set_setting("from_new", "1")
     assert old.close()                              # shutting down: saves the rest, lets go of the lease
     ready(new)
@@ -359,9 +359,9 @@ def test_a_deploy_never_gives_two_orders_one_number(behind, monkeypatch):
     old = open_store()
     new = Store("unused.db", "http://fake")          # starts while the old one still runs
     s = new.get_session(1, 1, "Alem")
-    on_new = new.create_order(s, "K1", 1000, 0, "cash", False, order_key="ka")   # waits for the hand-over
+    on_new = new.create_order(s, "KT", 1000, 0, "cash", False, order_key="ka")   # waits for the hand-over
     s = old.get_session(2, 2, "Biruk")
-    on_old = old.create_order(s, "K1", 9000, 0, "cash", False, order_key="kb")
+    on_old = old.create_order(s, "KT", 9000, 0, "cash", False, order_key="kb")
     assert old.close()
     ready(new)
     assert on_new.id != on_old.id and on_new.code != on_old.code
@@ -403,7 +403,7 @@ def test_during_a_deploy_nobody_waits_and_both_see_every_order(behind, monkeypat
         store = (old, new)[n % 2]
         s = store.get_session(100 + n, 100 + n, f"C{n}")
         t0 = time.monotonic()
-        o = store.create_order(s, "K1", 1000 + n, 0, "cash", False, order_key=f"d{n}")
+        o = store.create_order(s, "KT", 1000 + n, 0, "cash", False, order_key=f"d{n}")
         assert time.monotonic() - t0 < 1         # never held for the hand-over
         assert store.get_order(o.id).customer_name == f"C{n}"   # found here by Turso's number at once
         made.append(o)
@@ -443,7 +443,7 @@ def test_the_old_instance_carries_on_alone_if_the_new_one_goes_away(behind, monk
     new.close()                                  # the new one fails and stops (it never held the lease)
     assert _until(lambda: not old.conn.shared, 8)
     s = old.get_session(1, 1, "A")
-    o = old.create_order(s, "K1", 500, 0, "cash", False)
+    o = old.create_order(s, "KT", 500, 0, "cash", False)
     ready(old)
     assert behind.execute("SELECT customer_name FROM orders WHERE id = ?", (o.id,)).fetchone()[0] == "A"
     assert dump(old.conn.local) == dump(behind)

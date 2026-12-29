@@ -1,6 +1,6 @@
 """End-to-end: drive the real handlers with fake Telegram updates, check what the bot sends.
 
-Uses the K1 Takeaway menu snapshot (no network) and the rule-based parser (AI off), so the tests
+Uses the KT Kitchen menu snapshot (no network) and the rule-based parser (AI off), so the tests
 are deterministic and free.
 """
 from __future__ import annotations
@@ -51,7 +51,7 @@ class Harness:
         restaurant["payments"]["transfer_accounts"] = []  # tests use their own accounts
         if transfer:
             restaurant["payments"]["transfer_accounts"] = [
-                {"name": "telebirr", "account": "0917000000", "holder": "K1 Takeaway"},
+                {"name": "telebirr", "account": "0917000000", "holder": "KT Kitchen"},
                 {"name": "CBE", "account": "", "holder": ""},  # no account yet -> hidden
             ]
         rpath = tmp_path / "restaurant.json"
@@ -150,7 +150,7 @@ async def test_full_delivery_flow_with_drink_and_note(tmp_path):
         await h.say("Hi")
         welcome = h.last()
         assert welcome.method == "sendPhoto" and welcome.photo
-        assert "K1 Takeaway" in welcome.text and "Ethiopian food, freshly made" in welcome.text
+        assert "KT Kitchen" in welcome.text and "Ethiopian food, freshly made" in welcome.text
         assert "Delivery and pickup" in welcome.text
         labels = h.labels()
         assert labels[:4] == ["🍽 Order now", "⭐ Best sellers", "📦 Track order", "💬 Talk to us"]
@@ -208,11 +208,11 @@ async def test_full_delivery_flow_with_drink_and_note(tmp_path):
         assert not any("telebirr" in x for x in labels)  # no account numbers filled in
 
         await h.press("Cash on delivery")
-        assert "Order <b>#K1-201</b> placed! Please pay ETB 1,440 on delivery" in h.all_text()
+        assert "Order <b>#KT-201</b> placed! Please pay ETB 1,440 on delivery" in h.all_text()
 
         # Kitchen card: note in red, phone, cash to collect
         card = h.last(STAFF_CHAT)
-        assert "Order #K1-201" in card.text
+        assert "Order #KT-201" in card.text
         assert "🔴🔴 <b>NO BUTTER</b> 🔴🔴" in card.text
         assert "2 × Zilzil Tibs" in card.text and "1 × Spris Juice" in card.text
         assert "CASH — collect ETB 1,440" in card.text and "+251917000111" in card.text
@@ -242,7 +242,7 @@ async def test_full_delivery_flow_with_drink_and_note(tmp_path):
         thanks = h.last()
         assert "Thank you! ❤️" in thanks.text
         assert any(url.startswith("https://") for _, url in thanks.buttons())
-        assert "⭐⭐⭐⭐⭐ Abel T rated order #K1-201" in h.all_text(STAFF_CHAT)
+        assert "⭐⭐⭐⭐⭐ Abel T rated order #KT-201" in h.all_text(STAFF_CHAT)
 
         # Next order remembers the address and phone
         await h.say("1 buna")
@@ -272,7 +272,7 @@ async def test_low_rating_routes_to_team(tmp_path):
             "message": h.fake._message(CUSTOMER["id"], sent.message_id, sent.text, None)}})
         assert h.all_text(STAFF_CHAT).count("rated order") == 1
         await h.press("Talk to our team")
-        assert "Connecting you to the K1 Takeaway team" in h.last().text
+        assert "Connecting you to the KT Kitchen team" in h.last().text
 
 
 async def test_telebirr_transfer_with_receipt(tmp_path):
@@ -291,7 +291,7 @@ async def test_telebirr_transfer_with_receipt(tmp_path):
         assert "screenshot" in h.last().text
 
         await h.send(photo=[{"file_id": "rcpt", "file_unique_id": "rcpt", "width": 10, "height": 10}])
-        assert "Receipt received! Order <b>#K1-201</b>" in h.all_text()
+        assert "Receipt received! Order <b>#KT-201</b>" in h.all_text()
         card = h.last(STAFF_CHAT)
         assert "telebirr — ETB 1,320 · ⚠️ CHECK RECEIPT BELOW" in card.text
         copies = [s for s in h.fake.log if s.method == "copyMessage" and s.chat_id == STAFF_CHAT]
@@ -321,7 +321,7 @@ async def test_talk_to_a_person(tmp_path):
     async with Harness(tmp_path) as h:
         await h.say("/start")
         await h.press("Talk to us")
-        assert "Connecting you to the K1 Takeaway team" in h.last().text
+        assert "Connecting you to the KT Kitchen team" in h.last().text
         assert "wants to talk to the team" in h.last(STAFF_CHAT).text
 
         await h.say("Do you have vegetarian food?")
@@ -329,7 +329,7 @@ async def test_talk_to_a_person(tmp_path):
         assert "Do you have vegetarian food?" in relayed.text
 
         await h.say("Yes! Shiro is fasting 🥬", user=STAFF, chat_id=STAFF_CHAT, reply_to=relayed.message_id)
-        assert "<b>Hana</b> · K1 Takeaway\nYes! Shiro is fasting" in h.last().text
+        assert "<b>Hana</b> · KT Kitchen\nYes! Shiro is fasting" in h.last().text
 
         await h.press("End chat", chat_id=STAFF_CHAT, user=STAFF)
         assert "back with the assistant" in h.last().text

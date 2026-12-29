@@ -405,9 +405,9 @@ async def test_reports_csv_and_daily_summary(tmp_path):
         assert o.code in csv_text and "rejected" in csv_text
         # the summary goes out once a day after closing
         await bot._daily_summary(bot.ctx)
-        sent = "Today at K1 Takeaway" in h.all_text(OWNER["id"])
+        sent = "Today at KT Kitchen" in h.all_text(OWNER["id"])
         await bot._daily_summary(bot.ctx)
-        assert h.all_text(OWNER["id"]).count("Today at K1 Takeaway") == (1 if sent else 0)
+        assert h.all_text(OWNER["id"]).count("Today at KT Kitchen") == (1 if sent else 0)
 
 
 async def test_history_order_again_places_and_rider_rating(tmp_path):
@@ -596,7 +596,7 @@ def test_asking_how_it_was_waits_for_the_meal():
     from ops import ask_rating_at, eating_minutes
     menu = NS(item=lambda key: NS(category_id={"meat": "meat", "juice": "drinks"}.get(key.split("-")[0], "")))
     def order(items, kind="delivery", done=0.0):
-        return Order(id=1, code="#K1-1", user_id=1, chat_id=1, customer_name="A", cart={}, notes="",
+        return Order(id=1, code="#KT-1", user_id=1, chat_id=1, customer_name="A", cart={}, notes="",
                      fulfillment=kind, address="", phone="", subtotal=0, delivery_fee=0, total=0, payment="cash",
                      paid=False, status="delivered", eta_min=None, kitchen_msg_id=None, created_at=0,
                      done_at=done, items=[{"key": k, "name": n, "qty": q, "total": 100} for k, n, q in items])

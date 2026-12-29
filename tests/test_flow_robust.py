@@ -38,7 +38,7 @@ async def test_group_buttons_need_a_team_role(tmp_path):
         await setup_team(h, api)
         await place_delivery(api)
         o = bot_of(h).store.latest_order(CUSTOMER["id"])
-        assert "Only the K1 Takeaway team" in await group_tap(h, STRANGER, f"k:acc:{o.id}:15", o)
+        assert "Only the KT Kitchen team" in await group_tap(h, STRANGER, f"k:acc:{o.id}:15", o)
         assert bot_of(h).store.get_order(o.id).status == db.NEW
         # the kitchen can't accept from the group either: the role counts, not the chat
         await group_tap(h, COOK, f"k:acc:{o.id}:15", o)

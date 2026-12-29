@@ -8,6 +8,7 @@ the menu tiles, and a .jpg the bot sends in the chat.
 """
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -16,6 +17,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
+NAME = json.loads((ROOT / "restaurant.json").read_text(encoding="utf-8"))["name"]   # written under the logo
 MAROON, DEEP, WHITE, AMBER = (133, 25, 40), (92, 15, 26), (255, 255, 255), (255, 224, 138)
 COVERS = {   # menu section id (the name in small letters) -> what the cover says, and its photo
     "meat": ("Meat", "doro-wat"), "platters": ("Platters", "beyaynetu"), "fasting": ("Fasting", "shiro"),
@@ -71,9 +73,9 @@ def covers() -> None:
 
 def banner() -> None:
     img = angled((1280, 720), photo_of("doro-wat"), .6)
-    mark, word = brand("mark-white", 260), brand("word-white", 380)
+    mark = brand("mark-white", 260)
     img.paste(mark, (130, 150), mark)
-    img.paste(word, (72, 470), word)
+    ImageDraw.Draw(img).text((260, 500), NAME, font=font(72), fill=WHITE, anchor="mm")
     img.save(ASSETS / "banner.jpg", quality=90, optimize=True)
     pic = Image.new("RGB", (640, 640), MAROON)
     mark = brand("mark-white", 330)
@@ -82,8 +84,7 @@ def banner() -> None:
     wide = angled((640, 360), photo_of("beyaynetu"), .56)
     mark = brand("mark-white", 130)
     wide.paste(mark, (70, 70), mark)
-    word = brand("word-white", 200)
-    wide.paste(word, (36, 238), word)
+    ImageDraw.Draw(wide).text((135, 250), NAME, font=font(38), fill=WHITE, anchor="mm")
     wide.save(ASSETS / "botfather_description.jpg", quality=90)
 
 
